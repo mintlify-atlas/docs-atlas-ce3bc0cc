@@ -1,0 +1,178 @@
+---
+title: "Math Tools"
+description: "Precision mathematical operations for financial calculations"
+---
+
+## Overview
+
+The math tools module provides precision-safe mathematical operations designed for financial calculations, avoiding floating-point arithmetic errors common in JavaScript.
+
+**Source:** `src/tools/mathTools.ts`
+
+---
+
+## addition
+
+Performs precision-safe addition on an array of numbers by scaling to integers, preventing floating-point arithmetic errors.
+
+```typescript
+function addition(items: number[], digits?: number): string
+```
+
+### Parameters
+
+<ParamField path="items" type="number[]" required>
+  Array of numbers to sum
+</ParamField>
+
+<ParamField path="digits" type="number" default={2}>
+  Number of decimal places for precision. Values are scaled by 10^digits before addition.
+</ParamField>
+
+### Returns
+
+<ResponseField name="result" type="string">
+  Scaled integer sum as a string. The result is multiplied by 10^digits to maintain precision.
+</ResponseField>
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Addition
+import { addition } from 'ubl-builder';
+
+// Standard 2-digit precision (default)
+const sum = addition([1.2, 2.3]);
+console.log(sum); // "350" (represents 3.50 scaled by 100)
+
+// Divide by 10^digits to get actual value
+const actualValue = parseFloat(sum) / 100;
+console.log(actualValue); // 3.5
+```
+
+```typescript Empty Array
+import { addition } from 'ubl-builder';
+
+const sum = addition([]);
+console.log(sum); // "0"
+```
+
+```typescript Custom Precision
+import { addition } from 'ubl-builder';
+
+// 3-digit precision
+const sum = addition([10.123, 20.456], 3);
+console.log(sum); // "30579" (represents 30.579 scaled by 1000)
+
+const actualValue = parseFloat(sum) / 1000;
+console.log(actualValue); // 30.579
+```
+
+```typescript Invoice Line Totals
+import { addition } from 'ubl-builder';
+
+// Calculate total from line item amounts
+const lineAmounts = [100.50, 250.75, 75.25];
+const scaledTotal = addition(lineAmounts);
+const total = parseFloat(scaledTotal) / 100;
+
+console.log(total); // 426.50
+```
+
+</CodeGroup>
+
+<Note>
+  This function returns a scaled integer as a string to avoid floating-point precision errors. Divide the result by 10^digits to get the actual decimal value.
+</Note>
+
+---
+
+## fixDecimals
+
+Formats a number to a fixed number of decimal places with proper rounding and padding.
+
+```typescript
+function fixDecimals(value: number | string, decimals?: number): string
+```
+
+### Parameters
+
+<ParamField path="value" type="number | string" required>
+  The number to format. Can be a number or numeric string.
+</ParamField>
+
+<ParamField path="decimals" type="number" default={2}>
+  Number of decimal places to format to
+</ParamField>
+
+### Returns
+
+<ResponseField name="formatted" type="string">
+  Formatted number as a string with exactly the specified number of decimal places. Returns "0.00" for invalid input.
+</ResponseField>
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Formatting
+import { fixDecimals } from 'ubl-builder';
+
+const formatted = fixDecimals(123.45);
+console.log(formatted); // "123.45"
+
+const rounded = fixDecimals(123.456);
+console.log(rounded); // "123.45"
+```
+
+```typescript Custom Decimal Places
+import { fixDecimals } from 'ubl-builder';
+
+const formatted = fixDecimals(12.3, 3);
+console.log(formatted); // "12.300"
+
+const single = fixDecimals(99.9, 1);
+console.log(single); // "99.9"
+```
+
+```typescript String Input
+import { fixDecimals } from 'ubl-builder';
+
+const formatted = fixDecimals("456.789");
+console.log(formatted); // "456.78"
+```
+
+```typescript Invalid Input Handling
+import { fixDecimals } from 'ubl-builder';
+
+const result = fixDecimals('invalid-number');
+console.log(result); // "0.00"
+
+const nanResult = fixDecimals(NaN);
+console.log(nanResult); // "0.00"
+```
+
+```typescript Invoice Amount Formatting
+import { fixDecimals } from 'ubl-builder';
+
+// Ensure consistent decimal formatting for UBL amounts
+const taxAmount = fixDecimals(23.5);
+const totalAmount = fixDecimals(123.456);
+
+console.log(taxAmount);   // "23.50"
+console.log(totalAmount); // "123.45"
+```
+
+</CodeGroup>
+
+<Note>
+  This function properly handles decimal padding (e.g., 12.3 becomes "12.30") and returns a safe default of "0.00" for invalid inputs, making it ideal for financial data formatting in UBL documents.
+</Note>
+
+### Use Cases
+
+- Formatting monetary amounts in UBL invoices
+- Ensuring consistent decimal precision across document fields
+- Handling user input that may be strings or numbers
+- Preventing floating-point display issues in tax calculations

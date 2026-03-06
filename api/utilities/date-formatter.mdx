@@ -1,0 +1,141 @@
+---
+title: "Date Formatter"
+description: "Utility functions for decomposing timestamps into detailed date components"
+---
+
+## Overview
+
+The date formatter utility provides timezone-aware date decomposition, breaking timestamps into comprehensive components including year, month, week numbers, and day-of-year calculations.
+
+**Source:** `src/tools/dateFormatter.ts`
+
+---
+
+## decomposeTime
+
+Decomposes a Unix timestamp into detailed date and time components with timezone support.
+
+```typescript
+function decomposeTime(ts: number, options?: Options): DateComponents
+```
+
+### Parameters
+
+<ParamField path="ts" type="number" required>
+  Unix timestamp in milliseconds to decompose
+</ParamField>
+
+<ParamField path="options" type="Options">
+  Configuration options for timezone handling
+  
+  <ParamField path="timezone" type="string" default="America/Bogota">
+    IANA timezone identifier (e.g., "America/Bogota", "UTC", "Europe/London")
+  </ParamField>
+</ParamField>
+
+### Returns
+
+<ResponseField name="DateComponents" type="object">
+  Object containing decomposed date and time information
+  
+  <ResponseField name="year" type="number">
+    Four-digit year
+  </ResponseField>
+  
+  <ResponseField name="month" type="string">
+    Two-digit month (01-12)
+  </ResponseField>
+  
+  <ResponseField name="monthStr" type="string">
+    Three-letter month abbreviation (JAN, FEB, MAR, etc.)
+  </ResponseField>
+  
+  <ResponseField name="week" type="number">
+    ISO week number of the year
+  </ResponseField>
+  
+  <ResponseField name="dayOfWeek" type="number">
+    Day of week as number (1-7, Monday=1)
+  </ResponseField>
+  
+  <ResponseField name="dayOfWeekStr" type="string">
+    Three-letter day abbreviation (MON, TUE, WED, THU, FRY, SAT, SUN)
+  </ResponseField>
+  
+  <ResponseField name="dayOfYear" type="number">
+    Day number within the year (1-366)
+  </ResponseField>
+  
+  <ResponseField name="dayOfMonth" type="string">
+    Two-digit day of month (01-31)
+  </ResponseField>
+  
+  <ResponseField name="hourOfDay" type="string">
+    Two-digit hour in 24-hour format (00-23)
+  </ResponseField>
+  
+  <ResponseField name="minute" type="string">
+    Two-digit minute (00-59)
+  </ResponseField>
+  
+  <ResponseField name="second" type="string">
+    Two-digit second (00-59)
+  </ResponseField>
+  
+  <ResponseField name="milliseconds" type="string">
+    Milliseconds portion of the timestamp
+  </ResponseField>
+</ResponseField>
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Usage
+import { decomposeTime } from 'ubl-builder';
+
+const timestamp = Date.now();
+const components = decomposeTime(timestamp);
+
+console.log(components.year);        // 2024
+console.log(components.monthStr);    // "JAN"
+console.log(components.dayOfWeekStr); // "MON"
+```
+
+```typescript Custom Timezone
+import { decomposeTime } from 'ubl-builder';
+
+const timestamp = Date.UTC(2020, 0, 2, 3, 4, 5, 678);
+const utcComponents = decomposeTime(timestamp, { timezone: 'UTC' });
+
+console.log(utcComponents.year);      // 2020
+console.log(utcComponents.month);     // "01"
+console.log(utcComponents.dayOfMonth); // "02"
+console.log(utcComponents.hourOfDay);  // "03"
+console.log(utcComponents.minute);     // "04"
+console.log(utcComponents.second);     // "05"
+```
+
+```typescript Week Calculations
+import { decomposeTime } from 'ubl-builder';
+
+const timestamp = new Date('2024-01-15').getTime();
+const components = decomposeTime(timestamp, { timezone: 'UTC' });
+
+console.log(components.week);       // ISO week number
+console.log(components.dayOfYear);  // Day number in year
+console.log(components.dayOfWeek);  // 1-7 (Monday=1)
+```
+
+</CodeGroup>
+
+<Note>
+  This function uses `Intl.DateTimeFormat` for timezone-aware parsing and the `weeknumber` library for ISO week calculations. The default timezone is "America/Bogota" if not specified.
+</Note>
+
+### Use Cases
+
+- Generating UBL date/time fields with specific timezone requirements
+- Creating invoice timestamps with localized formatting
+- Extracting week numbers for period-based reporting
+- Converting timestamps for tax document compliance

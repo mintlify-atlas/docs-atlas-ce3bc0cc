@@ -1,0 +1,1280 @@
+---
+title: 'Invoice'
+description: 'Main class for creating and managing UBL 2.1 Invoice documents'
+---
+
+## Overview
+
+The `Invoice` class is the primary entry point for building UBL 2.1 compliant invoice XML documents. It provides a fluent API for setting invoice properties, adding line items, managing parties, taxes, and generating the final XML output with Colombian DIAN validation support.
+
+## Constructor
+
+```typescript
+new Invoice(id: string, options: InvoiceOptions)
+```
+
+<ParamField path="id" type="string" required>
+  The unique identifier for the invoice (e.g., "SETP990000001")
+</ParamField>
+
+<ParamField path="options" type="InvoiceOptions" required>
+  Configuration object containing issuer, software, and environment settings
+  
+  <ParamField path="timestamp" type="number">
+    Issue time in milliseconds for date/time fields. Defaults to `Date.now()`
+  </ParamField>
+  
+  <ParamField path="enviroment" type="string">
+    DIAN environment: `"1"` for production, `"2"` for testing. Defaults to `"2"`
+  </ParamField>
+  
+  <ParamField path="issuer" type="object" required>
+    Configuration of the invoice issuer
+    
+    <ParamField path="resolutionNumber" type="string" required>
+      Resolution number from DIAN authorization
+    </ParamField>
+    
+    <ParamField path="technicalKey" type="string" required>
+      Issuer technical ID provided by DIAN
+    </ParamField>
+    
+    <ParamField path="prefix" type="string" required>
+      Assigned prefix for invoice numbering (e.g., "SETP")
+    </ParamField>
+    
+    <ParamField path="startRange" type="string" required>
+      Authorized start number (e.g., "990000000")
+    </ParamField>
+    
+    <ParamField path="endRange" type="string" required>
+      Authorized end number (e.g., "995000000")
+    </ParamField>
+    
+    <ParamField path="startDate" type="string" required>
+      Authorization start date in `yyyy-mm-dd` format (e.g., "2019-01-19")
+    </ParamField>
+    
+    <ParamField path="endDate" type="string" required>
+      Authorization end date in `yyyy-mm-dd` format (e.g., "2030-01-19")
+    </ParamField>
+  </ParamField>
+  
+  <ParamField path="software" type="object" required>
+    Software provider configuration
+    
+    <ParamField path="id" type="string" required>
+      Software ID assigned by DIAN
+    </ParamField>
+    
+    <ParamField path="pin" type="string" required>
+      Software PIN for security code generation
+    </ParamField>
+    
+    <ParamField path="providerNit" type="string" required>
+      Technology provider's NIT (tax identification number)
+    </ParamField>
+  </ParamField>
+</ParamField>
+
+### Example
+
+```typescript
+import Invoice from 'ubl-builder/lib/ubl21/schemaDocuments/Invoice';
+
+const invoice = new Invoice('SETP990000001', {
+  timestamp: Date.now(),
+  enviroment: '2', // Testing environment
+  issuer: {
+    resolutionNumber: '18760000001',
+    technicalKey: '693ff6a2a553c82d409a927b6a46693fde08dfd0',
+    prefix: 'SETP',
+    startRange: '990000000',
+    endRange: '995000000',
+    startDate: '2019-01-19',
+    endDate: '2030-01-19'
+  },
+  software: {
+    id: '56f2ae4f-9f06-4f8d-a8b6-3c3b6f7c9f0d',
+    pin: '12345',
+    providerNit: '900373115'
+  }
+});
+```
+
+## Core Methods
+
+### Document Properties
+
+#### addProperty()
+
+```typescript
+addProperty(key: string, value: string): Invoice
+```
+
+Adds an XML attribute to the root Invoice element.
+
+<ParamField path="key" type="string" required>
+  Attribute name
+</ParamField>
+
+<ParamField path="value" type="string" required>
+  Attribute value
+</ParamField>
+
+```typescript
+invoice.addProperty('xmlns:custom', 'http://example.com/custom');
+```
+
+#### setDefaultProperties()
+
+```typescript
+setDefaultProperties(): void
+```
+
+Sets all required XML namespace declarations for UBL 2.1 compliance. This includes namespaces for:
+- UBL Invoice schema
+- Common Aggregate Components (cac)
+- Common Basic Components (cbc)
+- XML Digital Signature (ds)
+- Extension Components (ext)
+- DIAN Structures (sts)
+- XAdES signatures
+
+```typescript
+invoice.setDefaultProperties();
+```
+
+### Basic Invoice Information
+
+#### setUBLVersionID()
+
+```typescript
+setUBLVersionID(value: string | UBLVersionID, attributes?: UBLVersionIDAttributes): Invoice
+```
+
+Sets the UBL version identifier (typically "UBL 2.1").
+
+```typescript
+invoice.setUBLVersionID('UBL 2.1');
+```
+
+#### setID()
+
+```typescript
+setID(value: string | UdtIdentifier, attributes?: UdtIdentifierAttributes): Invoice
+```
+
+Sets the invoice document identifier.
+
+```typescript
+invoice.setID('SETP990000001');
+```
+
+#### getID()
+
+```typescript
+getID(raw?: boolean): string | UdtIdentifier
+```
+
+Retrieves the invoice ID.
+
+<ParamField path="raw" type="boolean" default="true">
+  If `true`, returns the string value; if `false`, returns the UdtIdentifier object
+</ParamField>
+
+```typescript
+const invoiceId = invoice.getID(); // Returns: "SETP990000001"
+const idObject = invoice.getID(false); // Returns: UdtIdentifier instance
+```
+
+#### setProfileID()
+
+```typescript
+setProfileID(value: string | UdtIdentifier, attributes?: UdtIdentifierAttributes): Invoice
+```
+
+Identifies the user-defined profile being used (e.g., "DIAN 2.1").
+
+```typescript
+invoice.setProfileID('DIAN 2.1');
+```
+
+#### setProfileExecutionID()
+
+```typescript
+setProfileExecutionID(value: string | UdtIdentifier, attributes?: UdtIdentifierAttributes): Invoice
+```
+
+Sets the execution environment identifier.
+
+```typescript
+invoice.setProfileExecutionID('2'); // Testing environment
+```
+
+#### setCustomizationID()
+
+```typescript
+setCustomizationID(value: string | UdtIdentifier, attributes?: UdtIdentifierAttributes): Invoice
+```
+
+Identifies a user-defined customization of UBL.
+
+```typescript
+invoice.setCustomizationID('CustomProfile1');
+```
+
+#### setUUID()
+
+```typescript
+setUUID(value: string | UdtIdentifier, attributes?: UdtIdentifierAttributes): Invoice
+```
+
+Sets a universally unique identifier for the document. For Colombian invoices, this is typically the CUFE (Código Único de Factura Electrónica).
+
+```typescript
+invoice.setUUID('693ff6a2a553c82d...', {
+  schemeName: 'CUFE-SHA384',
+  schemeID: '2'
+});
+```
+
+#### setInvoiceTypeCode()
+
+```typescript
+setInvoiceTypeCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets the type of invoice. Common codes:
+- `"01"`: Standard invoice
+- `"02"`: Export invoice
+- `"03"`: Contingency invoice
+
+```typescript
+invoice.setInvoiceTypeCode('01');
+```
+
+### Dates and Times
+
+#### setIssueDate()
+
+```typescript
+setIssueDate(value: string): Invoice
+```
+
+Sets the invoice issue date in `yyyy-mm-dd` format.
+
+```typescript
+invoice.setIssueDate('2024-03-15');
+```
+
+#### setIssueTime()
+
+```typescript
+setIssueTime(value: string): Invoice
+```
+
+Sets the invoice issue time with timezone.
+
+```typescript
+invoice.setIssueTime('14:30:00-05:00');
+```
+
+#### setDueDate()
+
+```typescript
+setDueDate(value: string): Invoice
+```
+
+Sets the payment due date.
+
+```typescript
+invoice.setDueDate('2024-04-15');
+```
+
+#### setTaxPointDate()
+
+```typescript
+setTaxPointDate(value: string | UdtDate): Invoice
+```
+
+Sets the date when tax becomes applicable.
+
+```typescript
+invoice.setTaxPointDate('2024-03-15');
+```
+
+### Currency Settings
+
+#### setDocumentCurrencyCode()
+
+```typescript
+setDocumentCurrencyCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets the default currency for the entire invoice (e.g., "COP", "USD").
+
+```typescript
+invoice.setDocumentCurrencyCode('COP');
+```
+
+#### setTaxCurrencyCode()
+
+```typescript
+setTaxCurrencyCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets the currency used for tax amounts.
+
+```typescript
+invoice.setTaxCurrencyCode('COP');
+```
+
+#### setPricingCurrencyCode()
+
+```typescript
+setPricingCurrencyCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets the currency used for prices.
+
+```typescript
+invoice.setPricingCurrencyCode('USD');
+```
+
+#### setPaymentCurrencyCode()
+
+```typescript
+setPaymentCurrencyCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets the currency used for payment.
+
+```typescript
+invoice.setPaymentCurrencyCode('COP');
+```
+
+#### setPaymentAlternativeCurrencyCode()
+
+```typescript
+setPaymentAlternativeCurrencyCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets an alternative payment currency.
+
+```typescript
+invoice.setPaymentAlternativeCurrencyCode('USD');
+```
+
+### Notes and References
+
+#### addNote()
+
+```typescript
+addNote(value: string, attributes?: UdtTextAttributes): Invoice
+```
+
+Adds a free-form text note to the invoice. Can be called multiple times.
+
+```typescript
+invoice.addNote('Payment due within 30 days');
+invoice.addNote('Special handling required');
+```
+
+#### setCopyIndicator()
+
+```typescript
+setCopyIndicator(value: boolean): Invoice
+```
+
+Indicates whether this document is a copy.
+
+```typescript
+invoice.setCopyIndicator(false);
+```
+
+#### setBuyerReference()
+
+```typescript
+setBuyerReference(value: string | UdtText, attributes?: UdtTextAttributes): Invoice
+```
+
+Sets a reference provided by the buyer for internal routing.
+
+```typescript
+invoice.setBuyerReference('PO-2024-001');
+```
+
+#### setAccountingCost()
+
+```typescript
+setAccountingCost(value: string | UdtText, attributes?: UdtTextAttributes): Invoice
+```
+
+Sets the buyer's accounting code as text.
+
+```typescript
+invoice.setAccountingCost('DEPT-001-2024');
+```
+
+#### setAccountingCostCode()
+
+```typescript
+setAccountingCostCode(value: string | UdtCode, attributes?: UdtCodeAttributes): Invoice
+```
+
+Sets the buyer's accounting code.
+
+```typescript
+invoice.setAccountingCostCode('ACC001');
+```
+
+#### setLineCountNumeric()
+
+```typescript
+setLineCountNumeric(value: string | UdtNumeric, attributes?: UdtNumericAttributes): Invoice
+```
+
+Sets the number of line items. Automatically set by `finalizeDocument()`.
+
+```typescript
+invoice.setLineCountNumeric('5');
+```
+
+### Periods and References
+
+#### addInvoicePeriod()
+
+```typescript
+addInvoicePeriod(): PeriodType
+addInvoicePeriod(value: PeriodType | PeriodTypeParams): Invoice
+```
+
+Adds a period to which the invoice applies. When called without arguments, returns a new PeriodType instance for chaining.
+
+```typescript
+invoice.addInvoicePeriod({
+  startDate: '2024-01-01',
+  endDate: '2024-01-31'
+});
+
+// Or use fluent API
+invoice.addInvoicePeriod()
+  .setStartDate('2024-01-01')
+  .setEndDate('2024-01-31');
+```
+
+#### clearInvoicePeriods()
+
+```typescript
+clearInvoicePeriods(): void
+```
+
+Removes all invoice periods.
+
+```typescript
+invoice.clearInvoicePeriods();
+```
+
+#### setOrderReference()
+
+```typescript
+setOrderReference(value: OrderReference | OrderReferenceParams): Invoice
+```
+
+Sets a reference to the purchase order associated with this invoice.
+
+```typescript
+invoice.setOrderReference({
+  id: 'PO-2024-001',
+  issueDate: '2024-01-15'
+});
+```
+
+#### addBillingReference()
+
+```typescript
+addBillingReference(value: BillingReference | BillingReferenceParams): Invoice
+```
+
+Adds a reference to a billing document.
+
+```typescript
+invoice.addBillingReference({
+  invoiceDocumentReference: {
+    id: 'INV-2024-001',
+    issueDate: '2024-01-01'
+  }
+});
+```
+
+#### addDespatchDocumentReference()
+
+```typescript
+addDespatchDocumentReference(input: DespatchDocumentReference | DespatchDocumentReferenceParams): Invoice
+```
+
+Adds a reference to a Despatch Advice document.
+
+```typescript
+invoice.addDespatchDocumentReference({
+  id: 'DESP-2024-001'
+});
+```
+
+#### addReceiptDocumentReference()
+
+```typescript
+addReceiptDocumentReference(input: ReceiptDocumentReference | ReceiptDocumentReferenceParams): Invoice
+```
+
+Adds a reference to a Receipt Advice document.
+
+```typescript
+invoice.addReceiptDocumentReference({
+  id: 'RCPT-2024-001'
+});
+```
+
+#### addStatementDocumentReference()
+
+```typescript
+addStatementDocumentReference(input: StatementDocumentReference | StatementDocumentReferenceParams): Invoice
+```
+
+Adds a reference to a Statement document.
+
+```typescript
+invoice.addStatementDocumentReference({
+  id: 'STMT-2024-001'
+});
+```
+
+#### addOriginatorDocumentReference()
+
+```typescript
+addOriginatorDocumentReference(input: OriginatorDocumentReference | OriginatorDocumentReferenceParams): Invoice
+```
+
+Adds a reference to an originator document.
+
+```typescript
+invoice.addOriginatorDocumentReference({
+  id: 'ORIG-2024-001'
+});
+```
+
+#### addContractDocumentReference()
+
+```typescript
+addContractDocumentReference(input: ContractDocumentReference | ContractDocumentReferenceParams): Invoice
+```
+
+Adds a reference to a contract.
+
+```typescript
+invoice.addContractDocumentReference({
+  id: 'CONTRACT-2024-001'
+});
+```
+
+#### addAdditionalDocumentReference()
+
+```typescript
+addAdditionalDocumentReference(input: AdditionalDocumentReference | AdditionalDocumentReferenceParams): Invoice
+```
+
+Adds a reference to an additional document.
+
+```typescript
+invoice.addAdditionalDocumentReference({
+  id: 'ATTACH-001',
+  documentType: 'Supporting documentation'
+});
+```
+
+#### addProjectReference()
+
+```typescript
+addProjectReference(input: ProjectReference | ProjectReferenceParams): Invoice
+```
+
+Adds a reference to a project.
+
+```typescript
+invoice.addProjectReference({
+  id: 'PROJECT-2024-001'
+});
+```
+
+### Parties
+
+#### setAccountingSupplierParty()
+
+```typescript
+setAccountingSupplierParty(value: AccountingSupplierParty): Invoice
+```
+
+Sets the accounting supplier party (seller/issuer of the invoice).
+
+```typescript
+invoice.setAccountingSupplierParty(new AccountingSupplierParty({
+  party: {
+    partyIdentification: [{ id: '900123456' }],
+    partyName: [{ name: 'Acme Corporation' }]
+  }
+}));
+```
+
+#### setAccountingCustomerParty()
+
+```typescript
+setAccountingCustomerParty(value: AccountingCustomerParty): Invoice
+```
+
+Sets the accounting customer party (buyer).
+
+```typescript
+invoice.setAccountingCustomerParty(new AccountingCustomerParty({
+  party: {
+    partyIdentification: [{ id: '900654321' }],
+    partyName: [{ name: 'Customer Inc.' }]
+  }
+}));
+```
+
+#### setTaxRepresentativeParty()
+
+```typescript
+setTaxRepresentativeParty(input: TaxRepresentativeParty | PartyParams): Invoice
+```
+
+Sets the tax representative party.
+
+```typescript
+invoice.setTaxRepresentativeParty({
+  partyIdentification: [{ id: '900111222' }],
+  partyName: [{ name: 'Tax Representative Ltd.' }]
+});
+```
+
+#### addSignature()
+
+```typescript
+addSignature(value: Signature | SignatureParams): Invoice
+```
+
+Adds a signature to the invoice.
+
+```typescript
+invoice.addSignature({
+  id: 'SIG-001',
+  signatoryParty: {
+    partyIdentification: [{ id: '900123456' }]
+  }
+});
+```
+
+### Delivery and Payment
+
+#### addDelivery()
+
+```typescript
+addDelivery(value: Delivery | DeliveryTypeParams): Invoice
+```
+
+Adds delivery information.
+
+```typescript
+invoice.addDelivery({
+  actualDeliveryDate: '2024-03-20',
+  deliveryLocation: {
+    address: {
+      streetName: '123 Main St',
+      cityName: 'Bogotá',
+      country: { identificationCode: 'CO' }
+    }
+  }
+});
+```
+
+#### setDeliveryTerms()
+
+```typescript
+setDeliveryTerms(value: DeliveryTerms | DeliveryTermsParams): Invoice
+```
+
+Sets the delivery terms.
+
+```typescript
+invoice.setDeliveryTerms({
+  specialTerms: 'FOB Destination'
+});
+```
+
+#### addPaymentMeans()
+
+```typescript
+addPaymentMeans(value: PaymentMeans | PaymentMeansParams): Invoice
+```
+
+Adds payment method information.
+
+```typescript
+invoice.addPaymentMeans({
+  paymentMeansCode: '10', // Cash
+  paymentDueDate: '2024-04-15'
+});
+```
+
+#### addPrepaidPayment()
+
+```typescript
+addPrepaidPayment(value: PrepaidPayment | PaymentTypeParams): Invoice
+```
+
+Adds a prepaid payment.
+
+```typescript
+invoice.addPrepaidPayment({
+  paidAmount: { amount: '500.00', currencyID: 'COP' },
+  paidDate: '2024-01-15'
+});
+```
+
+#### setPaymentExchangeRate()
+
+```typescript
+setPaymentExchangeRate(value: PaymentExchangeRate | ExchangeRateParams): Invoice
+```
+
+Sets the exchange rate between document currency and payment currency.
+
+```typescript
+invoice.setPaymentExchangeRate({
+  sourceCurrencyCode: 'USD',
+  targetCurrencyCode: 'COP',
+  calculationRate: '3850.00'
+});
+```
+
+### Financial Totals
+
+#### addAllowanceCharge()
+
+```typescript
+addAllowanceCharge(value: AllowanceCharge): Invoice
+```
+
+Adds a document-level allowance (discount) or charge.
+
+```typescript
+invoice.addAllowanceCharge(new AllowanceCharge({
+  chargeIndicator: false, // false = allowance/discount
+  amount: { amount: '100.00', currencyID: 'COP' },
+  allowanceChargeReason: 'Volume discount'
+}));
+```
+
+#### addTaxTotal()
+
+```typescript
+addTaxTotal(value: TaxTotal | TaxTotalTypeParams): Invoice
+```
+
+Adds tax total information for a specific tax type.
+
+```typescript
+invoice.addTaxTotal({
+  taxAmount: { amount: '190.00', currencyID: 'COP' },
+  taxSubtotals: [{
+    taxableAmount: { amount: '1000.00', currencyID: 'COP' },
+    taxAmount: { amount: '190.00', currencyID: 'COP' },
+    taxCategory: {
+      percent: '19',
+      taxScheme: { id: '01', name: 'IVA' }
+    }
+  }]
+});
+```
+
+#### setLegalMonetaryTotal()
+
+```typescript
+setLegalMonetaryTotal(value: LegalMonetaryTotal | MonetaryTotalParams): Invoice
+```
+
+Sets the monetary totals for the invoice.
+
+```typescript
+invoice.setLegalMonetaryTotal({
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  taxExclusiveAmount: { amount: '1000.00', currencyID: 'COP' },
+  taxInclusiveAmount: { amount: '1190.00', currencyID: 'COP' },
+  payableAmount: { amount: '1190.00', currencyID: 'COP' }
+});
+```
+
+### Invoice Lines
+
+#### addInvoiceLine()
+
+```typescript
+addInvoiceLine(value: InvoiceLine | InvoiceLineParams): Invoice
+```
+
+Adds a line item to the invoice.
+
+```typescript
+invoice.addInvoiceLine({
+  invoicedQuantity: { quantity: '10', unitCode: 'EA' },
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  item: {
+    description: 'Professional services',
+    name: 'Consulting'
+  },
+  price: {
+    priceAmount: { amount: '100.00', currencyID: 'COP' }
+  }
+});
+```
+
+### Extensions
+
+#### setUBLExtensions()
+
+```typescript
+setUBLExtensions(value: UBLExtensions): Invoice
+```
+
+Sets UBL extensions for the invoice. Used for DIAN-specific extensions in Colombian invoices.
+
+```typescript
+const extensions = new UBLExtensions();
+// Configure extensions...
+invoice.setUBLExtensions(extensions);
+```
+
+## Colombian DIAN-Specific Methods
+
+### calculateDianExtension()
+
+```typescript
+calculateDianExtension(): void
+```
+
+Calculates and sets the DIAN extension content including:
+- Invoice control information (authorization, ranges)
+- Software provider details
+- Software security code (hashed)
+- Authorization provider (DIAN)
+
+This method uses the `issuer` and `software` options provided in the constructor.
+
+```typescript
+invoice.calculateDianExtension();
+```
+
+### applyCufeCode()
+
+```typescript
+applyCufeCode(): void
+```
+
+Calculates and applies the CUFE (Código Único de Factura Electrónica) using SHA-384 hashing according to DIAN specifications. The CUFE is composed of:
+- Invoice number
+- Issue date and time
+- Gross amount
+- Tax codes and amounts (IVA, INC, ICA)
+- Total payable
+- Supplier and customer NITs
+- Technical key
+- Environment
+
+```typescript
+invoice.applyCufeCode();
+```
+
+<Note>
+  This method is automatically called by `finalizeDocument()`.
+</Note>
+
+### applyQRCode()
+
+```typescript
+applyQRCode(): void
+```
+
+Generates and applies the QR code for DIAN validation portal. The QR code is a SHA-384 hash of the validation URL containing the CUFE.
+
+```typescript
+invoice.applyQRCode();
+```
+
+<Note>
+  This method is automatically called by `finalizeDocument()` and requires the CUFE to be set first.
+</Note>
+
+### getQRCode()
+
+```typescript
+getQRCode(): string | null
+```
+
+Retrieves the generated QR code hash.
+
+```typescript
+const qrCode = invoice.getQRCode();
+```
+
+### findTaxTotalById()
+
+```typescript
+findTaxTotalById(taxId: string, asString?: boolean): string | number
+```
+
+Finds and returns the tax amount for a specific tax type.
+
+<ParamField path="taxId" type="string" required>
+  Tax scheme ID (e.g., "01" for IVA, "04" for INC, "03" for ICA)
+</ParamField>
+
+<ParamField path="asString" type="boolean" default="true">
+  If `true`, returns formatted string; if `false`, returns number
+</ParamField>
+
+```typescript
+const ivaAmount = invoice.findTaxTotalById('01'); // Returns: "190.00"
+const ivaNumber = invoice.findTaxTotalById('01', false); // Returns: 190.00
+```
+
+### finalizeDocument()
+
+```typescript
+finalizeDocument(): Invoice
+```
+
+Finalizes the invoice document by:
+1. Setting the line count based on number of invoice lines
+2. Assigning sequential IDs to each invoice line
+3. Calculating and setting the CUFE code
+4. Generating and setting the QR code
+
+This method should be called after all invoice data has been added and before generating XML.
+
+```typescript
+invoice.finalizeDocument();
+```
+
+<Note>
+  Always call `finalizeDocument()` before calling `getXml()` to ensure all required Colombian DIAN validations are applied.
+</Note>
+
+## XML Generation
+
+### getXml()
+
+```typescript
+getXml(pretty?: boolean, headless?: boolean): string
+```
+
+Generates the final UBL 2.1 XML document.
+
+<ParamField path="pretty" type="boolean" default="false">
+  If `true`, formats the XML with indentation and line breaks
+</ParamField>
+
+<ParamField path="headless" type="boolean" default="false">
+  If `true`, omits the XML declaration header
+</ParamField>
+
+```typescript
+// Generate compact XML with header
+const xml = invoice.getXml();
+
+// Generate formatted XML
+const prettyXml = invoice.getXml(true);
+
+// Generate XML without declaration
+const bodyXml = invoice.getXml(false, true);
+```
+
+## Complete Example
+
+<CodeGroup>
+
+```typescript Basic Invoice
+import Invoice from 'ubl-builder/lib/ubl21/schemaDocuments/Invoice';
+import { AccountingSupplierParty, AccountingCustomerParty } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Create invoice instance
+const invoice = new Invoice('SETP990000001', {
+  timestamp: Date.now(),
+  enviroment: '2',
+  issuer: {
+    resolutionNumber: '18760000001',
+    technicalKey: '693ff6a2a553c82d409a927b6a46693fde08dfd0',
+    prefix: 'SETP',
+    startRange: '990000000',
+    endRange: '995000000',
+    startDate: '2019-01-19',
+    endDate: '2030-01-19'
+  },
+  software: {
+    id: '56f2ae4f-9f06-4f8d-a8b6-3c3b6f7c9f0d',
+    pin: '12345',
+    providerNit: '900373115'
+  }
+});
+
+// Set default properties and basic info
+invoice
+  .setDefaultProperties()
+  .setUBLVersionID('UBL 2.1')
+  .setProfileID('DIAN 2.1')
+  .setProfileExecutionID('2')
+  .setID('SETP990000001')
+  .setIssueDate('2024-03-15')
+  .setIssueTime('14:30:00-05:00')
+  .setInvoiceTypeCode('01')
+  .setDocumentCurrencyCode('COP')
+  .addNote('Payment due within 30 days');
+
+// Set supplier (seller)
+invoice.setAccountingSupplierParty(new AccountingSupplierParty({
+  party: {
+    partyIdentification: [{ id: '900123456' }],
+    partyName: [{ name: 'Acme Corporation' }],
+    postalAddress: {
+      cityName: 'Bogotá',
+      countrySubentity: 'Cundinamarca',
+      country: { identificationCode: 'CO' }
+    },
+    partyTaxScheme: [{
+      companyID: '900123456',
+      taxScheme: { id: '01', name: 'IVA' }
+    }]
+  }
+}));
+
+// Set customer (buyer)
+invoice.setAccountingCustomerParty(new AccountingCustomerParty({
+  party: {
+    partyIdentification: [{ id: '900654321' }],
+    partyName: [{ name: 'Customer Inc.' }],
+    partyTaxScheme: [{
+      companyID: '900654321',
+      taxScheme: { id: '01', name: 'IVA' }
+    }]
+  }
+}));
+
+// Add invoice line
+invoice.addInvoiceLine({
+  invoicedQuantity: { quantity: '10', unitCode: 'EA' },
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  item: {
+    description: 'Professional consulting services',
+    name: 'Consulting'
+  },
+  price: {
+    priceAmount: { amount: '100.00', currencyID: 'COP' }
+  },
+  taxTotals: [{
+    taxAmount: { amount: '190.00', currencyID: 'COP' },
+    taxSubtotals: [{
+      taxableAmount: { amount: '1000.00', currencyID: 'COP' },
+      taxAmount: { amount: '190.00', currencyID: 'COP' },
+      taxCategory: {
+        percent: '19',
+        taxScheme: { id: '01', name: 'IVA' }
+      }
+    }]
+  }]
+});
+
+// Add tax totals
+invoice.addTaxTotal({
+  taxAmount: { amount: '190.00', currencyID: 'COP' },
+  taxSubtotals: [{
+    taxableAmount: { amount: '1000.00', currencyID: 'COP' },
+    taxAmount: { amount: '190.00', currencyID: 'COP' },
+    taxCategory: {
+      percent: '19',
+      taxScheme: { id: '01', name: 'IVA' }
+    }
+  }]
+});
+
+// Set monetary totals
+invoice.setLegalMonetaryTotal({
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  taxExclusiveAmount: { amount: '1000.00', currencyID: 'COP' },
+  taxInclusiveAmount: { amount: '1190.00', currencyID: 'COP' },
+  payableAmount: { amount: '1190.00', currencyID: 'COP' }
+});
+
+// Calculate DIAN extensions and finalize
+invoice.calculateDianExtension();
+invoice.finalizeDocument();
+
+// Generate XML
+const xml = invoice.getXml(true);
+console.log(xml);
+```
+
+```typescript With Allowances
+// ... (previous setup code)
+
+// Add document-level discount
+invoice.addAllowanceCharge(new AllowanceCharge({
+  chargeIndicator: false, // false = allowance/discount
+  amount: { amount: '100.00', currencyID: 'COP' },
+  allowanceChargeReason: 'Volume discount'
+}));
+
+// Add invoice lines
+invoice.addInvoiceLine({
+  invoicedQuantity: { quantity: '10', unitCode: 'EA' },
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  item: {
+    description: 'Product A',
+    name: 'Product A'
+  },
+  price: {
+    priceAmount: { amount: '100.00', currencyID: 'COP' }
+  }
+});
+
+// Update totals to reflect discount
+invoice.setLegalMonetaryTotal({
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  allowanceTotalAmount: { amount: '100.00', currencyID: 'COP' },
+  taxExclusiveAmount: { amount: '900.00', currencyID: 'COP' },
+  taxInclusiveAmount: { amount: '1071.00', currencyID: 'COP' },
+  payableAmount: { amount: '1071.00', currencyID: 'COP' }
+});
+
+invoice.calculateDianExtension();
+invoice.finalizeDocument();
+
+const xml = invoice.getXml(true);
+```
+
+```typescript Multiple Tax Types
+// ... (previous setup code)
+
+// Add IVA tax
+invoice.addTaxTotal({
+  taxAmount: { amount: '190.00', currencyID: 'COP' },
+  taxSubtotals: [{
+    taxableAmount: { amount: '1000.00', currencyID: 'COP' },
+    taxAmount: { amount: '190.00', currencyID: 'COP' },
+    taxCategory: {
+      percent: '19',
+      taxScheme: { id: '01', name: 'IVA' }
+    }
+  }]
+});
+
+// Add ICA tax
+invoice.addTaxTotal({
+  taxAmount: { amount: '10.00', currencyID: 'COP' },
+  taxSubtotals: [{
+    taxableAmount: { amount: '1000.00', currencyID: 'COP' },
+    taxAmount: { amount: '10.00', currencyID: 'COP' },
+    taxCategory: {
+      percent: '1',
+      taxScheme: { id: '03', name: 'ICA' }
+    }
+  }]
+});
+
+// Set totals
+invoice.setLegalMonetaryTotal({
+  lineExtensionAmount: { amount: '1000.00', currencyID: 'COP' },
+  taxExclusiveAmount: { amount: '1000.00', currencyID: 'COP' },
+  taxInclusiveAmount: { amount: '1200.00', currencyID: 'COP' },
+  payableAmount: { amount: '1200.00', currencyID: 'COP' }
+});
+
+// Find specific tax amounts
+const ivaAmount = invoice.findTaxTotalById('01');
+const icaAmount = invoice.findTaxTotalById('03');
+console.log(`IVA: ${ivaAmount}, ICA: ${icaAmount}`);
+
+invoice.calculateDianExtension();
+invoice.finalizeDocument();
+```
+
+</CodeGroup>
+
+## Type Definitions
+
+### InvoiceOptions
+
+```typescript
+type InvoiceOptions = {
+  timestamp?: number;
+  enviroment?: string;
+  issuer: {
+    resolutionNumber: string;
+    technicalKey: string;
+    prefix: string;
+    startRange: string;
+    endRange: string;
+    startDate: string;
+    endDate: string;
+  };
+  software: {
+    id: string;
+    pin: string;
+    providerNit: string;
+  };
+};
+```
+
+## Method Chaining
+
+Most methods return the Invoice instance, enabling fluent method chaining:
+
+```typescript
+invoice
+  .setID('SETP990000001')
+  .setIssueDate('2024-03-15')
+  .setIssueTime('14:30:00-05:00')
+  .setInvoiceTypeCode('01')
+  .setDocumentCurrencyCode('COP')
+  .addNote('Payment terms: Net 30');
+```
+
+## Best Practices
+
+<Note>
+  **Order of Operations**: Always follow this sequence when building invoices:
+  1. Create Invoice instance with options
+  2. Set default properties and basic information
+  3. Configure parties (supplier, customer)
+  4. Add invoice lines with tax information
+  5. Add document-level allowances/charges if needed
+  6. Add tax totals
+  7. Set legal monetary total
+  8. Call `calculateDianExtension()` for Colombian invoices
+  9. Call `finalizeDocument()` to calculate CUFE and QR code
+  10. Generate XML with `getXml()`
+</Note>
+
+<Note>
+  **CUFE Calculation**: The CUFE must be calculated after all monetary amounts and tax information have been set, as it depends on these values. Always call `finalizeDocument()` before generating XML for Colombian DIAN invoices.
+</Note>
+
+<Note>
+  **Tax Totals**: Ensure that tax totals at the document level match the sum of tax amounts from all invoice lines. The `findTaxTotalById()` method helps verify tax amounts by tax type.
+</Note>
+
+## Related Classes
+
+- [Party](/api/components/party) - Supplier and customer party information
+- [InvoiceLine](/api/components/invoice-line) - Individual line items
+- [TaxTotal](/api/components/tax-total) - Tax calculations
+- [AllowanceCharge](/api/components/allowance-charge) - Discounts and charges

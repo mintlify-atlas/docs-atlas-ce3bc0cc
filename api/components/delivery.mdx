@@ -1,0 +1,343 @@
+---
+title: "Delivery"
+description: "A class to describe the delivery of goods or services, including location, timing, and party information."
+---
+
+## Overview
+
+The `Delivery` class represents information about the delivery of goods or services in a business transaction. It includes details about delivery location, timing, quantities, parties involved, and tracking information. This component is commonly used in invoices, orders, and despatch advice documents.
+
+## Class Definition
+
+```typescript
+import { Delivery } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+## Constructor Parameters
+
+<ParamField path="id" type="string | UdtIdentifier" required>
+  An identifier for this delivery
+</ParamField>
+
+<ParamField path="quantity" type="string | UdtQuantity" required>
+  The quantity of items, child consignments, or shipments in this delivery
+</ParamField>
+
+<ParamField path="actualDeliveryDate" type="string | UdtDate" required>
+  The actual date of delivery
+</ParamField>
+
+<ParamField path="deliveryAddress" type="DeliveryAddress" required>
+  The delivery address
+</ParamField>
+
+<ParamField path="minimumQuantity" type="string | UdtQuantity">
+  The minimum quantity of items in this delivery
+</ParamField>
+
+<ParamField path="maximumQuantity" type="string | UdtQuantity">
+  The maximum quantity of items in this delivery
+</ParamField>
+
+<ParamField path="actualDeliveryTime" type="string | UdtTime">
+  The actual time of delivery
+</ParamField>
+
+<ParamField path="latestDeliveryDate" type="string | UdtDate">
+  The latest date of delivery allowed by the buyer
+</ParamField>
+
+<ParamField path="latestDeliveryTime" type="string | UdtTime">
+  The latest time of delivery allowed by the buyer
+</ParamField>
+
+<ParamField path="releaseID" type="string | UdtIdentifier">
+  An identifier used for approval of access to delivery locations (e.g., port terminals)
+</ParamField>
+
+<ParamField path="trackingID" type="string | UdtIdentifier">
+  The delivery tracking ID (for transport tracking)
+</ParamField>
+
+<ParamField path="deliveryLocation" type="DeliveryLocation">
+  The delivery location (more detailed than address)
+</ParamField>
+
+<ParamField path="alternativeDeliveryLocation" type="AlternativeDeliveryLocation">
+  An alternative delivery location
+</ParamField>
+
+<ParamField path="requestedDeliveryPeriod" type="RequestedDeliveryPeriod">
+  The period requested for delivery
+</ParamField>
+
+<ParamField path="promisedDeliveryPeriod" type="PromisedDeliveryPeriod">
+  The period promised for delivery
+</ParamField>
+
+<ParamField path="estimatedDeliveryPeriod" type="EstimatedDeliveryPeriod">
+  The period estimated for delivery
+</ParamField>
+
+<ParamField path="carrierParty" type="CarrierParty">
+  The party responsible for delivering the goods
+</ParamField>
+
+<ParamField path="deliveryParty" type="DeliveryParty">
+  The party to whom the goods are delivered
+</ParamField>
+
+<ParamField path="notifyParties" type="NotifyParty[]">
+  Parties to be notified of this delivery
+</ParamField>
+
+<ParamField path="despatch" type="Despatch">
+  The despatch (pickup) associated with this delivery
+</ParamField>
+
+<ParamField path="shipment" type="ShipmentType">
+  The shipment being delivered
+</ParamField>
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript Basic Delivery
+import { 
+  Delivery, 
+  PostalAddress,
+  Country
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const deliveryAddress = new PostalAddress({
+  streetName: '789 Warehouse Boulevard',
+  cityName: 'Houston',
+  postalZone: '77001',
+  countrySubentity: 'Texas',
+  country: new Country({ name: 'United States' })
+});
+
+const delivery = new Delivery({
+  id: 'DEL-001',
+  quantity: '100',
+  actualDeliveryDate: '2024-03-10',
+  deliveryAddress: deliveryAddress
+});
+```
+
+```typescript With Tracking Information
+import { 
+  Delivery, 
+  PostalAddress 
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { UdtQuantity } from 'ubl-builder/lib/ubl21/types/UnqualifiedDataTypes';
+
+const delivery = new Delivery({
+  id: 'DEL-002',
+  quantity: new UdtQuantity('50', { unitCode: 'EA' }), // 50 each
+  actualDeliveryDate: '2024-03-12',
+  actualDeliveryTime: '14:30:00',
+  trackingID: 'TRACK-1234567890',
+  deliveryAddress: address
+});
+```
+
+```typescript With Delivery Party and Carrier
+import { 
+  Delivery,
+  PostalAddress,
+  Party
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Carrier information
+const carrier = new Party({
+  EndpointID: '800111222',
+  postalAddress: carrierAddress,
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+carrier.addPartyName('Express Logistics Inc.');
+
+// Delivery party (recipient)
+const recipient = new Party({
+  EndpointID: '800333444',
+  postalAddress: recipientAddress,
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+recipient.addPartyName('Warehouse Operations LLC');
+
+const delivery = new Delivery({
+  id: 'DEL-003',
+  quantity: '200',
+  actualDeliveryDate: '2024-03-15',
+  trackingID: 'XPS-9876543210',
+  deliveryAddress: warehouseAddress,
+  carrierParty: carrier,
+  deliveryParty: recipient
+});
+```
+
+```typescript Scheduled Delivery with Periods
+import { 
+  Delivery,
+  RequestedDeliveryPeriod,
+  PromisedDeliveryPeriod
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const requestedPeriod = new RequestedDeliveryPeriod({
+  startDate: '2024-03-10',
+  endDate: '2024-03-15'
+});
+
+const promisedPeriod = new PromisedDeliveryPeriod({
+  startDate: '2024-03-12',
+  endDate: '2024-03-12'
+});
+
+const delivery = new Delivery({
+  id: 'DEL-004',
+  quantity: '75',
+  actualDeliveryDate: '2024-03-12',
+  latestDeliveryDate: '2024-03-15',
+  latestDeliveryTime: '17:00:00',
+  deliveryAddress: address,
+  requestedDeliveryPeriod: requestedPeriod,
+  promisedDeliveryPeriod: promisedPeriod
+});
+```
+
+```typescript In Invoice Context
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { 
+  Delivery,
+  PostalAddress
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Set invoice delivery
+const invoiceDelivery = new Delivery({
+  id: 'DEL-INV-001',
+  quantity: '500',
+  actualDeliveryDate: '2024-03-08',
+  actualDeliveryTime: '10:00:00',
+  trackingID: 'TRK-INV001-20240308',
+  deliveryAddress: new PostalAddress({
+    streetName: '456 Customer Street',
+    cityName: 'Boston',
+    postalZone: '02101'
+  })
+});
+
+// Add to invoice (document level)
+invoice.setDelivery([invoiceDelivery]);
+```
+
+```typescript In Invoice Line Context
+import { 
+  InvoiceLine,
+  Delivery,
+  Item,
+  Price
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Line-specific delivery
+const lineDelivery = new Delivery({
+  id: 'DEL-LINE-1',
+  quantity: '100',
+  actualDeliveryDate: '2024-03-08',
+  deliveryAddress: lineDeliveryAddress
+});
+
+const invoiceLine = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '100',
+  lineExtensionAmount: '5000.00',
+  item: item,
+  price: price,
+  delivery: lineDelivery // Line-level delivery
+});
+```
+
+```typescript Multiple Notify Parties
+import { 
+  Delivery,
+  Party
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Warehouse manager to notify
+const warehouseManager = new Party({
+  EndpointID: '800555666',
+  postalAddress: warehouseAddress,
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+warehouseManager.addPartyName('Warehouse Manager');
+warehouseManager.setContact(new Contact({
+  name: 'Jane Smith',
+  telephone: '+1-555-9999',
+  electronicMail: 'jane@warehouse.com'
+}));
+
+// Customer to notify
+const customerContact = new Party({
+  EndpointID: '800777888',
+  postalAddress: customerAddress,
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+customerContact.addPartyName('Customer Receiving Dept');
+
+const delivery = new Delivery({
+  id: 'DEL-005',
+  quantity: '250',
+  actualDeliveryDate: '2024-03-20',
+  deliveryAddress: address,
+  notifyParties: [warehouseManager, customerContact]
+});
+```
+
+</CodeGroup>
+
+<Note>
+  When using delivery information at both document level and line level, the line-level delivery information takes precedence for that specific line. Document-level delivery typically represents the primary or default delivery.
+</Note>
+
+## Delivery Timing
+
+The Delivery class supports various timing fields:
+
+- **actualDeliveryDate/Time**: When delivery actually occurred (past tense)
+- **latestDeliveryDate/Time**: Deadline for delivery (future tense)
+- **requestedDeliveryPeriod**: When customer wants delivery
+- **promisedDeliveryPeriod**: When supplier promises delivery
+- **estimatedDeliveryPeriod**: Estimated delivery timeframe
+
+## Related Components
+
+- [Address](/api/components/address) - For delivery addresses
+- [Party](/api/components/party) - For carrier and delivery parties
+- [InvoiceLine](/api/components/invoice-line) - Can include line-level delivery
+- [Invoice](/api/invoice) - Can include document-level delivery
+- DeliveryLocation - For detailed location information
+- Despatch - For pickup/despatch information
+- ShipmentType - For shipment details
+
+## Best Practices
+
+1. **Tracking IDs**: Always include tracking IDs when available for shipment visibility
+2. **Accurate Dates**: Ensure delivery dates reflect actual delivery, not invoice dates
+3. **Complete Addresses**: Provide complete delivery addresses including postal codes
+4. **Notify Parties**: Include all parties that need delivery notifications
+5. **Quantities**: Delivery quantities should match or be less than invoiced quantities
+6. **Carrier Information**: Include carrier details for shipment tracking and accountability
+
+## UBL Schema Reference
+
+For more information, see the [UBL 2.1 Delivery specification](http://www.datypic.com/sc/ubl21/e-cac_Delivery.html).

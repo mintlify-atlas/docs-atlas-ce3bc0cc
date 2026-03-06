@@ -1,0 +1,188 @@
+---
+title: 'Understanding UBL 2.1'
+description: 'Learn about the Universal Business Language 2.1 standard and its role in electronic invoicing'
+---
+
+## What is UBL?
+
+Universal Business Language (UBL) is an international standard for electronic business documents developed by OASIS (Organization for the Advancement of Structured Information Standards). UBL 2.1 provides a library of XML schemas for common business documents like invoices, orders, and shipping notices.
+
+<Info>
+UBL 2.1 is the foundation for electronic invoicing systems worldwide, including mandatory e-invoicing implementations in countries like Colombia (DIAN), Peru (SUNAT), and across the European Union.
+</Info>
+
+## Why UBL Matters
+
+UBL standardizes the structure and semantics of business documents, enabling:
+
+<CardGroup cols={2}>
+  <Card title="Interoperability" icon="network-wired">
+    Systems from different vendors can exchange documents seamlessly without custom integrations
+  </Card>
+  <Card title="Compliance" icon="shield-check">
+    Meet tax authority requirements for electronic invoicing in multiple jurisdictions
+  </Card>
+  <Card title="Automation" icon="robot">
+    Machine-readable formats enable automated processing and validation
+  </Card>
+  <Card title="Global Adoption" icon="globe">
+    Widely adopted standard supported by governments and enterprises worldwide
+  </Card>
+</CardGroup>
+
+## UBL 2.1 Key Features
+
+### Schema-Based Validation
+
+UBL documents are validated against XML schemas that define:
+- Required and optional elements
+- Data types and formats
+- Business rules and constraints
+- Cardinality (min/max occurrences)
+
+### Hierarchical Structure
+
+UBL documents follow a hierarchical organization:
+
+```xml
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2">
+  <!-- Document metadata -->
+  <cbc:ID>INV-001</cbc:ID>
+  <cbc:IssueDate>2026-03-06</cbc:IssueDate>
+  
+  <!-- Parties -->
+  <cac:AccountingSupplierParty>
+    <!-- Supplier details -->
+  </cac:AccountingSupplierParty>
+  
+  <cac:AccountingCustomerParty>
+    <!-- Customer details -->
+  </cac:AccountingCustomerParty>
+  
+  <!-- Line items -->
+  <cac:InvoiceLine>
+    <!-- Product/service details -->
+  </cac:InvoiceLine>
+  
+  <!-- Totals and taxes -->
+  <cac:TaxTotal>
+    <!-- Tax calculations -->
+  </cac:TaxTotal>
+</Invoice>
+```
+
+### Namespace Organization
+
+UBL uses multiple XML namespaces to organize components:
+
+<Accordion title="Common Basic Components (cbc)">
+  Simple data elements like IDs, dates, amounts, and text fields.
+  
+  **Namespace:** `urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2`
+  
+  **Examples:** `cbc:ID`, `cbc:IssueDate`, `cbc:TaxAmount`
+</Accordion>
+
+<Accordion title="Common Aggregate Components (cac)">
+  Complex structures that group related data elements together.
+  
+  **Namespace:** `urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2`
+  
+  **Examples:** `cac:Party`, `cac:TaxTotal`, `cac:InvoiceLine`
+</Accordion>
+
+<Accordion title="Extension Components (ext)">
+  Allows custom extensions while maintaining UBL compliance.
+  
+  **Namespace:** `urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2`
+  
+  **Used for:** Country-specific requirements, digital signatures, custom fields
+</Accordion>
+
+## UBL Document Types
+
+While this library focuses on invoices, UBL 2.1 defines many document types:
+
+| Document Type | Purpose |
+|--------------|----------|
+| Invoice | Request for payment for goods or services |
+| Credit Note | Adjustment reducing amount owed |
+| Debit Note | Adjustment increasing amount owed |
+| Order | Purchase order from buyer to seller |
+| Despatch Advice | Notification of goods shipment |
+| Receipt Advice | Confirmation of goods received |
+
+## Country-Specific Implementations
+
+### Colombia (DIAN)
+
+This library includes specialized support for Colombia's DIAN (Dirección de Impuestos y Aduanas Nacionales) requirements:
+
+- **CUFE calculation:** Cryptographic hash for document uniqueness
+- **QR code generation:** For mobile verification
+- **Digital signatures:** Using XAdES standard
+- **Software provider validation:** PIN and security codes
+
+```typescript
+const invoice = new Invoice('SETP990000001', {
+  timestamp: Date.now(),
+  enviroment: '2', // 1=production, 2=testing
+  issuer: {
+    resolutionNumber: '18760000001',
+    technicalKey: 'fc8eac422eba16e22ffd8c6f94b3f40a6e38162c6b970d',
+    prefix: 'SETP',
+    startRange: '990000000',
+    endRange: '995000000',
+    startDate: '2019-01-19',
+    endDate: '2030-01-19',
+  },
+  software: {
+    id: 'software-id',
+    pin: 'software-pin',
+    providerNit: '800197268',
+  },
+});
+```
+
+<Warning>
+CUFE (Código Único de Factura Electrónica) calculation must follow the exact formula specified by DIAN. The library handles this automatically when you call `finalizeDocument()`.
+</Warning>
+
+## Official UBL Resources
+
+<CardGroup cols={2}>
+  <Card title="OASIS UBL TC" icon="book" href="https://www.oasis-open.org/committees/ubl/">
+    Official UBL Technical Committee page
+  </Card>
+  <Card title="UBL 2.1 Schemas" icon="code" href="http://docs.oasis-open.org/ubl/os-UBL-2.1/">
+    Download XSD schemas and documentation
+  </Card>
+  <Card title="UBL Library" icon="library" href="http://www.datypic.com/sc/ubl21/ss.html">
+    Searchable schema documentation
+  </Card>
+  <Card title="DIAN Technical Annex" icon="file-pdf" href="https://www.dian.gov.co/">
+    Colombia's electronic invoicing specifications
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<Steps>
+  <Step title="Document Structure">
+    Learn how UBL documents are organized in the library
+    
+    [Explore Document Structure →](/concepts/document-structure)
+  </Step>
+  
+  <Step title="XML Generation">
+    Understand how the library converts objects to valid UBL XML
+    
+    [Learn XML Generation →](/concepts/xml-generation)
+  </Step>
+  
+  <Step title="Build Your First Invoice">
+    Follow the quickstart guide to create a complete invoice
+    
+    [Start Building →](/quickstart)
+  </Step>
+</Steps>

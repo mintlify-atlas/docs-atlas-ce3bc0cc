@@ -1,0 +1,127 @@
+---
+title: Introduction
+description: A TypeScript SDK for building UBL 2.1 compliant XML documents with a fluent API
+---
+
+## What is UBL Builder?
+
+UBL Builder is a TypeScript library that simplifies the creation of XML documents compliant with the **UBL 2.1 (Universal Business Language)** standard. It provides a fluent, type-safe API for constructing complex business documents like invoices, credit notes, and other commercial transactions.
+
+<Info>
+  UBL 2.1 is an OASIS standard for electronic business documents, widely adopted for e-invoicing systems worldwide, including DIAN (Colombia), ZATCA (Saudi Arabia), and many other tax authorities.
+</Info>
+
+## Why UBL Builder?
+
+Building UBL-compliant XML documents manually is error-prone and time-consuming. UBL Builder addresses this by:
+
+<CardGroup cols={2}>
+  <Card title="Type Safety" icon="shield-check">
+    Full TypeScript support with intelligent autocomplete and compile-time validation
+  </Card>
+  <Card title="Fluent API" icon="wand-magic-sparkles">
+    Chainable methods for intuitive document construction
+  </Card>
+  <Card title="UBL 2.1 Compliant" icon="file-certificate">
+    Generates XML that adheres to OASIS UBL 2.1 specifications
+  </Card>
+  <Card title="Tax Authority Support" icon="landmark">
+    Built-in support for DIAN extensions and electronic invoicing requirements
+  </Card>
+</CardGroup>
+
+## Key Features
+
+### Document Types
+
+Currently supports:
+- **Invoice** - Full UBL 2.1 invoice documents with all standard components
+- Additional document types coming soon
+
+### Core Components
+
+<Steps>
+  <Step title="Common Aggregate Components">
+    Pre-built components for parties, addresses, tax schemes, payment terms, and more
+  </Step>
+  <Step title="Unqualified Data Types">
+    Properly typed UDT elements like `UdtIdentifier`, `UdtAmount`, `UdtDate`, `UdtCode`
+  </Step>
+  <Step title="Extension Support">
+    DIAN-specific extensions for Colombian electronic invoicing (CUFE, QR codes)
+  </Step>
+</Steps>
+
+### Advanced Features
+
+- **Automatic Calculations** - CUFE (Unique Invoice Code) generation using SHA-384
+- **QR Code Generation** - For invoice verification
+- **Validation** - Constructor validation and type checking
+- **Flexible Output** - Pretty-printed or compact XML with configurable headers
+
+## Use Cases
+
+<CardGroup cols={1}>
+  <Card title="E-Invoicing Systems">
+    Build compliant electronic invoices for tax authority submission in Colombia, Saudi Arabia, and other jurisdictions
+  </Card>
+  <Card title="ERP Integrations">
+    Generate UBL documents from your existing business systems
+  </Card>
+  <Card title="Billing Platforms">
+    Create standardized invoices for B2B transactions
+  </Card>
+  <Card title="Accounting Software">
+    Export financial data in UBL format for interoperability
+  </Card>
+</CardGroup>
+
+## Standards Compliance
+
+UBL Builder implements:
+
+- **UBL 2.1** - Full OASIS UBL 2.1 specification
+- **DIAN 2.1** - Colombian tax authority requirements
+- **XML Schema** - Proper namespace declarations and schema validation
+- **Digital Signatures** - Extension points for XMLDSig signatures
+
+<Note>
+  For detailed UBL 2.1 documentation, visit the [OASIS UBL 2.1 specification](http://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.html) and [schema documentation](http://www.datypic.com/sc/ubl21/ss.html).
+</Note>
+
+## Example: Quick Preview
+
+Here's a taste of how simple invoice creation can be:
+
+```typescript
+import { Invoice } from 'ubl-builder';
+
+const invoice = new Invoice('INV-001', {
+  timestamp: Date.now(),
+  enviroment: '2', // Testing environment
+  issuer: { /* ... */ },
+  software: { /* ... */ }
+});
+
+invoice
+  .setUBLVersionID('UBL 2.1')
+  .setIssueDate('2026-03-06')
+  .setDocumentCurrencyCode('USD');
+
+const xml = invoice.getXml(true);
+```
+
+<Tip>
+  Check out the [Quickstart](/quickstart) guide for a complete working example!
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Get started by installing the package
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Build your first invoice in 5 minutes
+  </Card>
+</CardGroup>

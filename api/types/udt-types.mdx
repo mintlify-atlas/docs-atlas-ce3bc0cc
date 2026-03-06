@@ -1,0 +1,723 @@
+---
+title: 'UDT Types'
+description: 'Unqualified Data Types for UBL 2.1 documents'
+icon: 'cube'
+---
+
+## Overview
+
+Unqualified Data Types (UDT) are the foundation of UBL 2.1 type system. These types extend Core Component Types (CCT) and provide concrete implementations for common business data elements. All UDT types are in the namespace `urn:oasis:names:specification:ubl:schema:xsd:UnqualifiedDataTypes-2`.
+
+### Type Hierarchy
+
+UDT types inherit from CCT types, which in turn inherit from XML Schema simple types:
+
+```
+XSD Types (XsdString, XsdDecimal, XsdDate, XsdBoolean)
+    ↓
+CCT Types (CctTextType, CctAmountType, CctCodeType, etc.)
+    ↓
+UDT Types (UdtText, UdtAmount, UdtCode, etc.)
+```
+
+---
+
+## Text and String Types
+
+### UdtText
+
+A character string, generally in the form of words of a language.
+
+<ParamField path="content" type="string" required>
+  The text content
+</ParamField>
+
+<ParamField path="attributes" type="UdtTextAttributes">
+  Optional attributes for the text element
+
+  <ParamField path="languageID" type="string">
+    The identification of the language (e.g., "en", "es")
+  </ParamField>
+
+  <ParamField path="languageLocaleID" type="string">
+    The locale identifier (e.g., "en-US", "es-MX")
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript Basic Usage
+import { UdtText } from 'ubl-builder';
+
+const description = new UdtText('Product description');
+```
+
+```typescript With Language
+import { UdtText } from 'ubl-builder';
+
+const description = new UdtText('Descripción del producto', {
+  languageID: 'es',
+  languageLocaleID: 'es-MX'
+});
+
+// Or using setter methods
+const text = new UdtText('Hello World')
+  .setLanguageID('en')
+  .setLanguageLocaleID('en-US');
+```
+</CodeGroup>
+
+**Extends:** `CctTextType` → `XsdString`
+
+---
+
+### UdtName
+
+A character string that constitutes the distinctive designation of a person, place, thing or concept.
+
+<ParamField path="content" type="string" required>
+  The name content
+</ParamField>
+
+<ParamField path="attributes" type="UdtNameAttributes">
+  Optional attributes
+
+  <ParamField path="languageID" type="string">
+    Language identifier
+  </ParamField>
+
+  <ParamField path="languageLocaleID" type="string">
+    Language locale identifier
+  </ParamField>
+</ParamField>
+
+```typescript
+import { UdtName } from 'ubl-builder';
+
+const companyName = new UdtName('Acme Corporation');
+const personName = new UdtName('John Doe');
+```
+
+**Extends:** `CctTextType` → `XsdString`
+
+---
+
+## Identifier Types
+
+### UdtIdentifier
+
+A character string to identify and uniquely distinguish one instance of an object in an identification scheme from all other objects in the same scheme.
+
+<ParamField path="content" type="string" required>
+  The identifier value
+</ParamField>
+
+<ParamField path="attributes" type="UdtIdentifierAttributes">
+  Optional attributes
+
+  <ParamField path="schemeID" type="string">
+    The identification scheme (e.g., "GLN", "DUNS")
+  </ParamField>
+
+  <ParamField path="schemeName" type="string">
+    The name of the identification scheme
+  </ParamField>
+
+  <ParamField path="schemeAgencyID" type="string">
+    The ID of the agency maintaining the scheme
+  </ParamField>
+
+  <ParamField path="schemeAgencyName" type="string">
+    The name of the agency maintaining the scheme
+  </ParamField>
+
+  <ParamField path="schemeVersionID" type="string">
+    The version of the identification scheme
+  </ParamField>
+
+  <ParamField path="schemeDataURI" type="string">
+    URI where the scheme data is located
+  </ParamField>
+
+  <ParamField path="schemeURI" type="string">
+    URI where the scheme is located
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript Basic Identifier
+import { UdtIdentifier } from 'ubl-builder';
+
+const orderId = new UdtIdentifier('ORD-2024-001');
+```
+
+```typescript With Scheme
+import { UdtIdentifier } from 'ubl-builder';
+
+const companyId = new UdtIdentifier('1234567890', {
+  schemeID: 'GLN',
+  schemeName: 'Global Location Number',
+  schemeAgencyID: 'GS1'
+});
+```
+</CodeGroup>
+
+**Extends:** `CctIdentifierType` → `XsdNormalizedString`
+
+---
+
+## Code Types
+
+### UdtCode
+
+A character string (letters, figures, or symbols) that for brevity and/or language independence may be used to represent or replace a definitive value or text of an attribute.
+
+<ParamField path="content" type="string" required>
+  The code value
+</ParamField>
+
+<ParamField path="attributes" type="UdtCodeAttributes">
+  Optional attributes
+
+  <ParamField path="listID" type="string">
+    The identification of the code list
+  </ParamField>
+
+  <ParamField path="listAgencyID" type="string">
+    The agency maintaining the code list
+  </ParamField>
+
+  <ParamField path="listAgencyName" type="string">
+    The name of the agency
+  </ParamField>
+
+  <ParamField path="listName" type="string">
+    The name of the code list
+  </ParamField>
+
+  <ParamField path="listVersionID" type="string">
+    The version of the code list
+  </ParamField>
+
+  <ParamField path="name" type="string">
+    The textual equivalent of the code
+  </ParamField>
+
+  <ParamField path="languageID" type="string">
+    The language identifier
+  </ParamField>
+
+  <ParamField path="listURI" type="string">
+    URI where the code list is located
+  </ParamField>
+
+  <ParamField path="listSchemeURI" type="string">
+    URI where the code list scheme is located
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript Currency Code
+import { UdtCode } from 'ubl-builder';
+
+const currencyCode = new UdtCode('USD', {
+  listID: 'ISO4217',
+  listAgencyID: 'ISO',
+  name: 'US Dollar'
+});
+```
+
+```typescript Country Code
+import { UdtCode } from 'ubl-builder';
+
+const countryCode = new UdtCode('US', {
+  listID: 'ISO3166-1',
+  listAgencyID: 'ISO',
+  listName: 'Country Code',
+  name: 'United States'
+});
+```
+</CodeGroup>
+
+**Extends:** `CctCodeType` → `XsdNormalizedString`
+
+---
+
+## Numeric Types
+
+### UdtNumeric
+
+Numeric information that is assigned or determined by calculation, counting, or sequencing. It does not require a unit of quantity or unit of measure.
+
+<ParamField path="content" type="string" required>
+  The numeric value as a string
+</ParamField>
+
+<ParamField path="attributes" type="UdtNumericAttributes">
+  Optional attributes
+
+  <ParamField path="format" type="string">
+    Whether the number is an integer, decimal, real number, or percentage
+  </ParamField>
+</ParamField>
+
+```typescript
+import { UdtNumeric } from 'ubl-builder';
+
+const lineCount = new UdtNumeric('42');
+const decimalValue = new UdtNumeric('3.14159', { format: 'decimal' });
+```
+
+**Extends:** `CctNumericType` → `XsdDecimal`
+
+---
+
+### UdtPercent
+
+A numeric type specifically for percentage values.
+
+<ParamField path="content" type="string" required>
+  The percentage value
+</ParamField>
+
+<ParamField path="attributes" type="UdtPercentAttributes">
+  Optional format attribute
+
+  <ParamField path="format" type="string">
+    The format of the percentage
+  </ParamField>
+</ParamField>
+
+```typescript
+import { UdtPercent } from 'ubl-builder';
+
+const taxRate = new UdtPercent('15.5');
+const discount = new UdtPercent('10.0');
+```
+
+**Extends:** `CctNumericType` → `XsdDecimal`
+
+---
+
+### UdtRate
+
+A numeric rate value.
+
+<ParamField path="content" type="string" required>
+  The rate value
+</ParamField>
+
+<ParamField path="attributes" type="UdtRateAttributes" required>
+  Attributes for the rate
+
+  <ParamField path="format" type="string">
+    The format of the rate
+  </ParamField>
+</ParamField>
+
+```typescript
+import { UdtRate } from 'ubl-builder';
+
+const exchangeRate = new UdtRate('1.18', { format: 'decimal' });
+```
+
+**Extends:** `CctNumericType` → `XsdDecimal`
+
+---
+
+### UdtValue
+
+A numeric value type.
+
+<ParamField path="content" type="string" required>
+  The value
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes" required>
+  Attributes for the value
+
+  <ParamField path="format" type="string">
+    The format of the value
+  </ParamField>
+</ParamField>
+
+```typescript
+import { UdtValue } from 'ubl-builder';
+
+const customValue = new UdtValue('100.50', { format: 'decimal' });
+```
+
+**Extends:** `CctNumericType` → `XsdDecimal`
+
+---
+
+## Monetary and Quantity Types
+
+### UdtAmount
+
+A number of monetary units specified using a given unit of currency.
+
+<ParamField path="content" type="string" required>
+  The amount value
+</ParamField>
+
+<ParamField path="attributes" type="UdtAmountAttributes">
+  Optional attributes
+
+  <ParamField path="currencyID" type="string">
+    The currency code (e.g., "USD", "EUR")
+  </ParamField>
+
+  <ParamField path="currencyCodeListVersionID" type="string">
+    The version of the UN/ECE Rec9 code list
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript Simple Amount
+import { UdtAmount } from 'ubl-builder';
+
+const price = new UdtAmount('1000.00', { currencyID: 'USD' });
+```
+
+```typescript With Code List Version
+import { UdtAmount } from 'ubl-builder';
+
+const totalAmount = new UdtAmount('5432.10', {
+  currencyID: 'EUR',
+  currencyCodeListVersionID: '2001'
+});
+```
+</CodeGroup>
+
+**Extends:** `CctAmountType` → `XsdDecimal`
+
+<Note>
+The `currencyID` should follow ISO 4217 currency codes (e.g., USD, EUR, GBP).
+</Note>
+
+---
+
+### UdtQuantity
+
+A counted number of non-monetary units, possibly including a fractional part.
+
+<ParamField path="content" type="string" required>
+  The quantity value
+</ParamField>
+
+<ParamField path="attributes" type="UdtQuantityAttributes">
+  Optional attributes
+
+  <ParamField path="unitCode" type="string">
+    The unit of measure (e.g., "EA", "KG", "LTR")
+  </ParamField>
+
+  <ParamField path="unitCodeListID" type="string">
+    The quantity unit code list identifier
+  </ParamField>
+
+  <ParamField path="unitCodeListAgencyID" type="string">
+    The agency maintaining the unit code list
+  </ParamField>
+
+  <ParamField path="unitCodeListAgencyName" type="string">
+    The name of the agency
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript Items Count
+import { UdtQuantity } from 'ubl-builder';
+
+const itemCount = new UdtQuantity('100', { unitCode: 'EA' });
+```
+
+```typescript Weight
+import { UdtQuantity } from 'ubl-builder';
+
+const weight = new UdtQuantity('45.5', {
+  unitCode: 'KGM',
+  unitCodeListID: 'UNECERec20'
+});
+```
+</CodeGroup>
+
+**Extends:** `CctQuantityType` → `XsdDecimal`
+
+---
+
+### UdtMeasure
+
+A numeric value determined by measuring an object using a specified unit of measure.
+
+<ParamField path="content" type="string" required>
+  The measurement value
+</ParamField>
+
+<ParamField path="attributes" type="UdtMeasureAttributes" required>
+  Attributes for the measure (unitCode is required)
+
+  <ParamField path="unitCode" type="string" required>
+    The unit of measure (e.g., "MTR", "KGM")
+  </ParamField>
+
+  <ParamField path="unitCodeListVersionID" type="string">
+    The version of the measure unit code list
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript Length
+import { UdtMeasure } from 'ubl-builder';
+
+const length = new UdtMeasure('150.5', { unitCode: 'MTR' });
+```
+
+```typescript With Version
+import { UdtMeasure } from 'ubl-builder';
+
+const volume = new UdtMeasure('25.3', {
+  unitCode: 'LTR',
+  unitCodeListVersionID: '2.0'
+});
+```
+</CodeGroup>
+
+**Extends:** `CctMeasureType` → `XsdDecimal`
+
+<Note>
+Unlike `UdtQuantity`, `UdtMeasure` requires the `unitCode` attribute to be specified.
+</Note>
+
+---
+
+## Date and Time Types
+
+### UdtDate
+
+A particular point in the progression of time, together with relevant supplementary information.
+
+<ParamField path="content" type="string" required>
+  The date in ISO 8601 format (e.g., "2024-03-15")
+</ParamField>
+
+```typescript
+import { UdtDate } from 'ubl-builder';
+
+const issueDate = new UdtDate('2024-03-15');
+const dueDate = new UdtDate('2024-04-15');
+```
+
+**Extends:** `XsdDate`
+
+---
+
+### UdtTime
+
+An instance of time that occurs every day.
+
+<ParamField path="content" type="string" required>
+  The time in ISO 8601 format (e.g., "14:30:00")
+</ParamField>
+
+```typescript
+import { UdtTime } from 'ubl-builder';
+
+const issueTime = new UdtTime('14:30:00');
+const deliveryTime = new UdtTime('09:00:00+01:00');
+```
+
+**Extends:** `XsdDate`
+
+---
+
+### UdtDateTime
+
+A particular point in the progression of time, combining date and time.
+
+<ParamField path="content" type="string" required>
+  The datetime in ISO 8601 format (e.g., "2024-03-15T14:30:00")
+</ParamField>
+
+```typescript
+import { UdtDateTime } from 'ubl-builder';
+
+const timestamp = new UdtDateTime('2024-03-15T14:30:00');
+const utcTime = new UdtDateTime('2024-03-15T14:30:00Z');
+```
+
+**Extends:** `XsdDate`
+
+---
+
+## Boolean Type
+
+### UdtIndicator
+
+A list of two mutually exclusive boolean values that express the only possible states of a property.
+
+<ParamField path="content" type="string | boolean" required>
+  The boolean value ("true"/"false" or true/false)
+</ParamField>
+
+```typescript
+import { UdtIndicator } from 'ubl-builder';
+
+const isChargeable = new UdtIndicator(true);
+const isActive = new UdtIndicator('false');
+const hasTaxExemption = new UdtIndicator(false);
+```
+
+**Extends:** `XsdBoolean`
+
+**Methods:**
+- `parseToJson()`: Returns the indicator in JSON format with `#text` property
+
+---
+
+## Binary Data Type
+
+### UdtBinaryObject
+
+A set of finite-length sequences of binary octets.
+
+<ParamField path="content" type="string" required>
+  The binary data (typically base64 encoded)
+</ParamField>
+
+<ParamField path="attributes" type="UdtBinaryObjectAttributes" required>
+  Attributes for the binary object (mimeCode is required)
+
+  <ParamField path="format" type="string">
+    The format of the binary content
+  </ParamField>
+
+  <ParamField path="mimeCode" type="string" required>
+    The MIME type (e.g., "application/pdf", "image/png")
+  </ParamField>
+
+  <ParamField path="encodingCode" type="string">
+    The decoding algorithm (e.g., "base64")
+  </ParamField>
+
+  <ParamField path="characterSetCode" type="string">
+    The character set if mime type is text
+  </ParamField>
+
+  <ParamField path="uri" type="string">
+    URI where the binary object is located
+  </ParamField>
+
+  <ParamField path="filename" type="string">
+    The filename of the binary object
+  </ParamField>
+</ParamField>
+
+<CodeGroup>
+```typescript PDF Document
+import { UdtBinaryObject } from 'ubl-builder';
+
+const pdfDoc = new UdtBinaryObject('JVBERi0xLjQKJeLjz9...', {
+  mimeCode: 'application/pdf',
+  encodingCode: 'base64',
+  filename: 'invoice.pdf'
+});
+```
+
+```typescript Image
+import { UdtBinaryObject } from 'ubl-builder';
+
+const logo = new UdtBinaryObject('iVBORw0KGgoAAAANSUh...', {
+  mimeCode: 'image/png',
+  encodingCode: 'base64',
+  filename: 'company-logo.png',
+  format: 'PNG'
+});
+```
+</CodeGroup>
+
+**Extends:** `CctBinaryObjectType` → `XsdNormalizedString`
+
+---
+
+## Common Patterns
+
+### Importing Types
+
+```typescript
+import {
+  UdtAmount,
+  UdtCode,
+  UdtText,
+  UdtIdentifier,
+  UdtDate,
+  UdtTime,
+  UdtQuantity,
+  UdtIndicator
+} from 'ubl-builder';
+```
+
+### Type Attributes
+
+All attribute types are also exported and can be used for type safety:
+
+```typescript
+import { 
+  UdtAmountAttributes,
+  UdtCodeAttributes,
+  UdtTextAttributes 
+} from 'ubl-builder';
+
+const attributes: UdtAmountAttributes = {
+  currencyID: 'USD',
+  currencyCodeListVersionID: '2001'
+};
+
+const amount = new UdtAmount('1000.00', attributes);
+```
+
+### Method Chaining
+
+Some types support method chaining for setting attributes:
+
+```typescript
+import { UdtText } from 'ubl-builder';
+
+const text = new UdtText('Hello')
+  .setLanguageID('en')
+  .setLanguageLocaleID('en-US');
+```
+
+### JSON Serialization
+
+Most types provide a `parseToJson()` method:
+
+```typescript
+import { UdtAmount } from 'ubl-builder';
+
+const amount = new UdtAmount('1000.00', { currencyID: 'USD' });
+const json = amount.parseToJson();
+// { "#text": "1000.00", "@currencyID": "USD" }
+```
+
+---
+
+## Related Documentation
+
+<CardGroup cols={2}>
+  <Card title="CCT Types" icon="layer-group" href="/api/types/cct-types">
+    Core Component Types that UDT types extend
+  </Card>
+  <Card title="Invoice Builder" icon="file-invoice" href="/api/invoice">
+    Using UDT types in invoice documents
+  </Card>
+</CardGroup>
+
+---
+
+## References
+
+- [UBL 2.1 Specification](http://docs.oasis-open.org/ubl/os-UBL-2.1/)
+- [Datypic UBL 2.1 Reference](http://www.datypic.com/sc/ubl21/)
+- UBL Schema: `common/UBL-UnqualifiedDataTypes-2.1.xsd`
+- Namespace: `urn:oasis:names:specification:ubl:schema:xsd:UnqualifiedDataTypes-2`

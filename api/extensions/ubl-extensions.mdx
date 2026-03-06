@@ -1,0 +1,279 @@
+---
+title: 'UBL Extensions'
+description: 'Create and manage UBL 2.1 extensions for custom content'
+icon: 'puzzle-piece'
+---
+
+## Overview
+
+UBL Extensions allow you to add custom content to UBL documents. The extension system consists of two main components:
+
+- **UBLExtensions** - Container for multiple extension entries
+- **UBLExtensionType** - Individual extension with metadata and content
+
+Extensions enable you to include vendor-specific data, regulatory requirements (like DIAN extensions), or any custom information not covered by standard UBL fields.
+
+## UBLExtensions
+
+The main container class for managing extension entries in a UBL document.
+
+### Constructor
+
+```typescript
+import { UBLExtensions } from 'ubl-builder';
+
+const extensions = new UBLExtensions({
+  UBLExtensions: extensionType // Optional
+});
+```
+
+<ParamField path="UBLExtensions" type="UBLExtensionType" optional>
+  A single extension for private use. Can be added using the constructor or the `addUBLExtension()` method.
+</ParamField>
+
+### Methods
+
+#### addUBLExtension()
+
+Add an individual extension to the container.
+
+```typescript
+addUBLExtension(value: UBLExtensionType | UBLExtensionTypeParams): void
+```
+
+<ParamField path="value" type="UBLExtensionType | UBLExtensionTypeParams" required>
+  Extension instance or parameters object to add to the extensions container.
+</ParamField>
+
+**Example:**
+
+```typescript
+import { UBLExtensions, UBLExtensionType } from 'ubl-builder';
+
+const extensions = new UBLExtensions();
+
+extensions.addUBLExtension({
+  id: 'extension-001',
+  name: 'Custom Extension',
+  extensionContent: customContent
+});
+```
+
+#### getDianUblExtension()
+
+Retrieve the first extension from the container (commonly used for DIAN extensions).
+
+```typescript
+getDianUblExtension(): UBLExtensionType | null
+```
+
+**Returns:** The first `UBLExtensionType` in the container, or `null` if no extensions exist.
+
+**Example:**
+
+```typescript
+const dianExtension = extensions.getDianUblExtension();
+if (dianExtension) {
+  console.log('DIAN extension found:', dianExtension);
+}
+```
+
+## UBLExtensionType
+
+Represents a single extension with metadata and content.
+
+### Constructor
+
+```typescript
+import { UBLExtensionType } from 'ubl-builder';
+
+const extension = new UBLExtensionType({
+  id?: string | UdtIdentifier,
+  name?: string | UdtName,
+  extensionAgencyID?: string | UdtIdentifier,
+  extensionAgencyName?: string | UdtText,
+  extensionVersionID?: string | UdtIdentifier,
+  extensionAgencyURI?: string | UdtIdentifier,
+  extensionURI?: string | UdtIdentifier,
+  extensionReasonCode?: string | UdtCode,
+  extensionReason?: string | UdtText,
+  extensionContent?: AnyExtensionContent  // Required
+});
+```
+
+### Parameters
+
+<ParamField path="id" type="string | UdtIdentifier" optional>
+  An identifier for the extension assigned by the creator.
+  
+  **UBL Field:** `cbc:ID`
+</ParamField>
+
+<ParamField path="name" type="string | UdtName" optional>
+  A name for the extension assigned by the creator.
+  
+  **UBL Field:** `cbc:Name`
+</ParamField>
+
+<ParamField path="extensionAgencyID" type="string | UdtIdentifier" optional>
+  Identifier for the agency that maintains the extension.
+  
+  **UBL Field:** `ext:ExtensionAgencyID`
+</ParamField>
+
+<ParamField path="extensionAgencyName" type="string | UdtText" optional>
+  Name of the agency that maintains the extension.
+  
+  **UBL Field:** `ext:ExtensionAgencyName`
+</ParamField>
+
+<ParamField path="extensionVersionID" type="string | UdtIdentifier" optional>
+  Version identifier for the extension.
+  
+  **UBL Field:** `ext:ExtensionVersionID`
+</ParamField>
+
+<ParamField path="extensionAgencyURI" type="string | UdtIdentifier" optional>
+  URI for the agency that maintains the extension.
+  
+  **UBL Field:** `ext:ExtensionAgencyURI`
+</ParamField>
+
+<ParamField path="extensionURI" type="string | UdtIdentifier" optional>
+  URI for the extension.
+  
+  **UBL Field:** `ext:ExtensionURI`
+</ParamField>
+
+<ParamField path="extensionReasonCode" type="string | UdtCode" optional>
+  Code indicating why the extension is being included.
+  
+  **UBL Field:** `ext:ExtensionReasonCode`
+</ParamField>
+
+<ParamField path="extensionReason" type="string | UdtText" optional>
+  Description of the reason for including the extension.
+  
+  **UBL Field:** `ext:ExtensionReason`
+</ParamField>
+
+<ParamField path="extensionContent" type="AnyExtensionContent" required>
+  The actual extension content. This is where custom data is stored.
+  
+  **UBL Field:** `ext:ExtensionContent`
+</ParamField>
+
+### Methods
+
+#### setExtensionContent()
+
+Set or update the extension content.
+
+```typescript
+setExtensionContent(value: AnyExtensionContent): void
+```
+
+<ParamField path="value" type="AnyExtensionContent" required>
+  Extension content instance (e.g., DianExtensions or custom content).
+</ParamField>
+
+**Example:**
+
+```typescript
+import { UBLExtensionType, DianExtensions } from 'ubl-builder';
+
+const extension = new UBLExtensionType({
+  id: 'dian-001',
+  name: 'DIAN Extension'
+});
+
+const dianContent = new DianExtensions({
+  dianExtensions: dianExtensionsContent
+});
+
+extension.setExtensionContent(dianContent);
+```
+
+#### getExtensionContent()
+
+Retrieve the extension content.
+
+```typescript
+getExtensionContent(): AnyExtensionContent
+```
+
+**Returns:** The extension content object.
+
+## Usage Examples
+
+### Creating a Basic Extension
+
+```typescript
+import { UBLExtensions, UBLExtensionType } from 'ubl-builder';
+
+// Create extension container
+const extensions = new UBLExtensions();
+
+// Add a custom extension
+extensions.addUBLExtension({
+  id: 'custom-001',
+  name: 'Custom Metadata',
+  extensionAgencyName: 'My Company',
+  extensionContent: customContent
+});
+```
+
+### Adding Multiple Extensions
+
+```typescript
+import { UBLExtensions, UBLExtensionType } from 'ubl-builder';
+
+const extensions = new UBLExtensions();
+
+// Add first extension
+extensions.addUBLExtension({
+  id: 'ext-001',
+  name: 'Extension 1',
+  extensionContent: content1
+});
+
+// Add second extension
+extensions.addUBLExtension({
+  id: 'ext-002',
+  name: 'Extension 2',
+  extensionContent: content2
+});
+```
+
+### Using Extensions in a Document
+
+```typescript
+import { Invoice, UBLExtensions, DianExtensions } from 'ubl-builder';
+
+// Create extensions
+const extensions = new UBLExtensions();
+extensions.addUBLExtension({
+  extensionContent: new DianExtensions({
+    dianExtensions: dianContent
+  })
+});
+
+// Add to invoice
+const invoice = new Invoice({
+  UBLExtensions: extensions,
+  // ... other invoice fields
+});
+```
+
+<Note>
+  The `extensionContent` parameter is required for `UBLExtensionType`. All extension content must extend the `AnyExtensionContent` base class.
+</Note>
+
+<Warning>
+  When using `setExtensionContent()`, the value must be an instance of `AnyExtensionContent`. Passing any other type will throw an error.
+</Warning>
+
+## Related
+
+- [DIAN Extensions](/api/extensions/dian-extensions) - Colombian tax authority extension system
+- [Invoice Document](/api/invoice) - Using extensions in invoices

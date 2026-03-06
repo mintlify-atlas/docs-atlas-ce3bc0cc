@@ -1,97 +1,145 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "UBL Builder"
+description: "TypeScript library to build XML documents using UBL 2.1 (Universal Business Language) standard"
 ---
 
-## Setting up
+<div style={{
+  background: 'linear-gradient(135deg, #020627 0%, #11161e 100%)',
+  padding: '4rem 2rem',
+  borderRadius: '12px',
+  marginBottom: '3rem',
+  border: '1px solid rgba(96,99,146,0.3)'
+}}>
+  <h1 style={{
+    fontSize: '48px',
+    fontWeight: '700',
+    color: '#ffffff',
+    marginBottom: '1rem',
+    textAlign: 'center'
+  }}>
+    Build UBL 2.1 Compliant Documents
+  </h1>
+  <p style={{
+    fontSize: '20px',
+    color: 'rgba(255,255,255,0.85)',
+    textAlign: 'center',
+    maxWidth: '800px',
+    margin: '0 auto 2rem'
+  }}>
+    A powerful TypeScript library for creating XML documents using the Universal Business Language (UBL) 2.1 standard. Perfect for electronic invoicing and business document automation.
+  </p>
+  <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+    <a href="/installation" style={{
+      background: '#238636',
+      color: '#ffffff',
+      padding: '0.75rem 1.5rem',
+      borderRadius: '6px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      display: 'inline-block'
+    }}>
+      Get Started
+    </a>
+    <a href="https://github.com/pipesanta/ubl-builder" style={{
+      background: 'transparent',
+      color: '#ffffff',
+      padding: '0.75rem 1.5rem',
+      borderRadius: '6px',
+      textDecoration: 'none',
+      fontWeight: '600',
+      border: '1px solid rgba(255,255,255,0.3)',
+      display: 'inline-block'
+    }}>
+      View on GitHub
+    </a>
+  </div>
+</div>
 
-Get your documentation site up and running in minutes.
+## Key Features
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
+<CardGroup cols={2}>
+  <Card title="UBL 2.1 Compliant" icon="check-circle" href="/concepts/ubl-standard">
+    Generate XML documents that fully comply with the UBL 2.1 standard specification
+  </Card>
+  <Card title="Type-Safe API" icon="shield-check" href="/api/invoice">
+    Built with TypeScript for complete type safety and excellent IDE support
+  </Card>
+  <Card title="50+ Components" icon="cubes" href="/api/components/party">
+    Comprehensive set of Common Aggregate Components for all business needs
+  </Card>
+  <Card title="DIAN Extensions" icon="plug" href="/guides/extensions-dian">
+    Built-in support for Colombian DIAN electronic invoicing extensions
+  </Card>
+  <Card title="Validation & Error Handling" icon="exclamation-triangle" href="/concepts/document-structure">
+    Comprehensive validation ensures your documents are always valid
+  </Card>
+  <Card title="Utilities Included" icon="tools" href="/api/utilities/date-formatter">
+    Date formatting, math operations, and SHA hashing utilities built-in
+  </Card>
+</CardGroup>
+
+## Quick Start
+
+Install the package via npm:
+
+<CodeGroup>
+
+```bash npm
+npm install ubl-builder
+```
+
+```bash yarn
+yarn add ubl-builder
+```
+
+```bash pnpm
+pnpm add ubl-builder
+```
+
+</CodeGroup>
+
+Create your first invoice:
+
+```typescript
+import { Invoice } from 'ubl-builder';
+
+const invoice = new Invoice('123456789', {});
+invoice.addProperty('xmlns', 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2');
+
+console.log(invoice.getXml());
+```
+
+<Card title="View Complete Examples" icon="code" href="/examples/basic-invoice" horizontal>
+  Explore detailed examples with real-world use cases
 </Card>
 
-## Make it yours
+## Popular Use Cases
 
-Design a docs site that looks great and empowers your users.
+<CardGroup cols={2}>
+  <Card title="Electronic Invoicing" icon="file-invoice" href="/guides/creating-invoices">
+    Create compliant invoices for electronic billing systems
+  </Card>
+  <Card title="Tax Compliance" icon="calculator" href="/guides/tax-calculations">
+    Generate tax-compliant documents with automatic calculations
+  </Card>
+  <Card title="Business Automation" icon="gears" href="/guides/working-with-parties">
+    Automate document generation in your business workflows
+  </Card>
+  <Card title="Colombian DIAN" icon="flag" href="/guides/extensions-dian">
+    Support for Colombian tax authority electronic invoicing
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
+## Explore the Documentation
 
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Installation" icon="download" href="/installation">
+    Set up the library in your project
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Core Concepts" icon="book" href="/concepts/ubl-standard">
+    Understand UBL and document structure
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="API Reference" icon="brackets-curly" href="/api/invoice">
+    Complete API documentation
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+</CardGroup>

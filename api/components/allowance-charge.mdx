@@ -1,0 +1,317 @@
+---
+title: "AllowanceCharge"
+description: "A class to represent allowances (discounts) and charges (surcharges) applied to invoices or invoice lines."
+---
+
+## Overview
+
+The `AllowanceCharge` class represents either an allowance (discount) or a charge (surcharge) that can be applied at the document level or line level in UBL documents. This component is essential for representing price adjustments, discounts, handling fees, shipping charges, and other modifications to base amounts.
+
+## Class Definition
+
+```typescript
+import { AllowanceCharge } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+## Constructor Parameters
+
+<ParamField path="chargeIndicator" type="boolean | UdtIndicator" required>
+  An indicator that this AllowanceCharge describes a charge (true) or a discount/allowance (false)
+</ParamField>
+
+<ParamField path="allowanceChargeReasonCode" type="string | UdtCode" required>
+  A mutually agreed code signifying the reason for this allowance or charge
+</ParamField>
+
+<ParamField path="allowanceChargeReason" type="string | UdtText" required>
+  The reason for this allowance or charge, expressed as text
+</ParamField>
+
+<ParamField path="amount" type="string | UdtAmount" required>
+  The monetary amount of this allowance or charge to be applied
+</ParamField>
+
+<ParamField path="taxCategory" type="TaxCategory" required>
+  A tax category applicable to this allowance or charge
+</ParamField>
+
+<ParamField path="id" type="string | UdtIdentifier">
+  An identifier for this allowance or charge
+</ParamField>
+
+<ParamField path="baseAmount" type="string | UdtAmount">
+  The monetary amount to which the multiplier factor is applied in calculating the amount of this allowance or charge
+</ParamField>
+
+## Common Reason Codes
+
+### Allowance (Discount) Codes
+- `41` - Bonus for works ahead of schedule
+- `42` - Other bonus
+- `60` - Manufacturer's consumer discount
+- `62` - Due to military status
+- `63` - Due to work accident
+- `64` - Special agreement
+- `65` - Production error discount
+- `66` - New outlet discount
+- `67` - Sample discount
+- `68` - End-of-range discount
+- `95` - Discount
+
+### Charge (Surcharge) Codes
+- `AA` - Advertising
+- `AAA` - Telecommunication
+- `ABL` - Additional packaging
+- `ADR` - Other services
+- `AEO` - Pick-up
+- `FC` - Freight service
+- `FI` - Financing
+- `LA` - Labelling
+- `PC` - Packing
+- `SH` - Shipping and handling
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript Discount (Allowance)
+import { 
+  AllowanceCharge,
+  TaxCategory,
+  TaxScheme
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const taxCategory = new TaxCategory({
+  id: 'S',
+  percent: '21',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+const discount = new AllowanceCharge({
+  chargeIndicator: false, // false = allowance/discount
+  allowanceChargeReasonCode: '95',
+  allowanceChargeReason: 'Volume discount',
+  amount: '100.00',
+  baseAmount: '1000.00',
+  taxCategory: taxCategory
+});
+```
+
+```typescript Surcharge (Charge)
+import { AllowanceCharge } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const shippingCharge = new AllowanceCharge({
+  chargeIndicator: true, // true = charge/surcharge
+  allowanceChargeReasonCode: 'SH',
+  allowanceChargeReason: 'Shipping and handling',
+  amount: '25.00',
+  taxCategory: taxCategory
+});
+```
+
+```typescript Percentage-Based Discount
+import { 
+  AllowanceCharge,
+  TaxCategory
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { UdtAmount } from 'ubl-builder/lib/ubl21/types/UnqualifiedDataTypes';
+
+// 10% discount on base amount of 500.00 = 50.00
+const percentageDiscount = new AllowanceCharge({
+  id: 'DISC-001',
+  chargeIndicator: false,
+  allowanceChargeReasonCode: '95',
+  allowanceChargeReason: '10% early payment discount',
+  baseAmount: new UdtAmount('500.00', { currencyID: 'USD' }),
+  amount: new UdtAmount('50.00', { currencyID: 'USD' }),
+  taxCategory: taxCategory
+});
+```
+
+```typescript Document-Level Allowances/Charges
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { AllowanceCharge } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Volume discount at document level
+const volumeDiscount = new AllowanceCharge({
+  chargeIndicator: false,
+  allowanceChargeReasonCode: '95',
+  allowanceChargeReason: 'Volume discount - over $10,000',
+  amount: '500.00',
+  baseAmount: '10000.00',
+  taxCategory: taxCategory
+});
+
+// Shipping charge at document level
+const shipping = new AllowanceCharge({
+  chargeIndicator: true,
+  allowanceChargeReasonCode: 'FC',
+  allowanceChargeReason: 'Freight service',
+  amount: '75.00',
+  taxCategory: taxCategory
+});
+
+// Add to invoice
+invoice.setAllowanceCharges([volumeDiscount, shipping]);
+```
+
+```typescript Line-Level Discount
+import { 
+  InvoiceLine,
+  AllowanceCharge,
+  Item,
+  Price
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const lineDiscount = new AllowanceCharge({
+  chargeIndicator: false,
+  allowanceChargeReasonCode: '64',
+  allowanceChargeReason: 'Special agreement pricing',
+  amount: '20.00',
+  baseAmount: '200.00',
+  taxCategory: taxCategory
+});
+
+// Note: Line-level allowances/charges affect line calculations
+// lineExtensionAmount = (quantity × price) - allowances + charges
+const line = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '10',
+  lineExtensionAmount: '180.00', // (10 × 20) - 20 = 180
+  item: item,
+  price: price
+  // allowanceCharges: [lineDiscount] // if supported at line level
+});
+```
+
+```typescript Multiple Allowances and Charges
+import { 
+  Invoice,
+  AllowanceCharge,
+  TaxCategory
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-002',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Early payment discount
+const earlyPayment = new AllowanceCharge({
+  chargeIndicator: false,
+  allowanceChargeReasonCode: '95',
+  allowanceChargeReason: '2% early payment discount',
+  amount: '200.00',
+  baseAmount: '10000.00',
+  taxCategory: taxCategory
+});
+
+// Packaging charge
+const packaging = new AllowanceCharge({
+  chargeIndicator: true,
+  allowanceChargeReasonCode: 'PC',
+  allowanceChargeReason: 'Special packaging',
+  amount: '50.00',
+  taxCategory: taxCategory
+});
+
+// Handling fee
+const handling = new AllowanceCharge({
+  chargeIndicator: true,
+  allowanceChargeReasonCode: 'SH',
+  allowanceChargeReason: 'Handling fee',
+  amount: '25.00',
+  taxCategory: taxCategory
+});
+
+invoice.setAllowanceCharges([earlyPayment, packaging, handling]);
+```
+
+```typescript With Tax Calculation
+import { 
+  AllowanceCharge,
+  TaxCategory,
+  TaxScheme
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Charge with tax category
+const taxableCharge = new AllowanceCharge({
+  chargeIndicator: true,
+  allowanceChargeReasonCode: 'FC',
+  allowanceChargeReason: 'Freight - taxable',
+  amount: '100.00',
+  taxCategory: new TaxCategory({
+    id: 'S',
+    percent: '21',
+    taxScheme: new TaxScheme({ id: 'VAT' })
+  })
+});
+
+// Calculate tax on charge: 100.00 × 0.21 = 21.00
+// This affects the invoice tax totals
+```
+
+</CodeGroup>
+
+<Note>
+  **Important**: Set `chargeIndicator` to `false` for discounts/allowances (reduces the total) and `true` for charges/surcharges (increases the total). This is a common source of errors.
+</Note>
+
+## Calculation Impact
+
+Allowances and charges affect invoice totals as follows:
+
+### Document-Level Calculation
+```
+Line Extension Amount (sum of all lines)
+- Document-level Allowances
++ Document-level Charges
+= Tax Exclusive Amount
++ Tax Amount
+= Tax Inclusive Amount (Payable Amount)
+```
+
+### Line-Level Calculation
+```
+(Quantity × Price)
+- Line-level Allowances
++ Line-level Charges
+= Line Extension Amount
+```
+
+## Exported Aliases
+
+The `AllowanceCharge` class may also be exported as:
+- `ExtraAllowanceCharge`
+- `FreightAllowanceCharge`
+- `ServiceAllowanceCharge`
+
+These aliases provide semantic meaning based on usage context.
+
+## Related Components
+
+- [TaxTotal](/api/components/tax-total) - Taxes may apply to allowances/charges
+- TaxCategory - Tax treatment of the allowance/charge
+- [Invoice](/api/invoice) - Document-level allowances/charges
+- [InvoiceLine](/api/components/invoice-line) - Line-level allowances/charges
+- LegalMonetaryTotal - Reflects impact of allowances/charges
+
+## Best Practices
+
+1. **Indicator Value**: Always double-check the `chargeIndicator` value (false for discounts, true for charges)
+2. **Reason Codes**: Use standard UNCL 5189 and UNCL 7161 codes for interoperability
+3. **Base Amount**: Include `baseAmount` when applying percentage-based adjustments
+4. **Tax Treatment**: Ensure allowances/charges have appropriate tax categories
+5. **Clear Descriptions**: Provide clear `allowanceChargeReason` text for transparency
+6. **Level Placement**: Use document-level for global adjustments, line-level for item-specific adjustments
+
+## UBL Schema Reference
+
+For more information, see the [UBL 2.1 AllowanceCharge specification](http://www.datypic.com/sc/ubl21/e-cac_AllowanceCharge.html).

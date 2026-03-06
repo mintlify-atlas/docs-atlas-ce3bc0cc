@@ -1,0 +1,403 @@
+---
+title: "InvoiceLine"
+description: "A class representing a line item in an invoice, including quantity, pricing, tax, and item details."
+---
+
+## Overview
+
+The `InvoiceLine` class represents a single line item in an invoice. Each line contains information about the invoiced item, quantity, pricing, applicable taxes, and optional delivery and payment terms. An invoice typically contains multiple invoice lines representing different products or services.
+
+## Class Definition
+
+```typescript
+import { InvoiceLine } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+## Constructor Parameters
+
+<ParamField path="id" type="string | UdtIdentifier" required>
+  An identifier for this invoice line (e.g., "1", "2", "3")
+</ParamField>
+
+<ParamField path="invoicedQuantity" type="string | UdtQuantity" required>
+  The quantity of items on this invoice line
+</ParamField>
+
+<ParamField path="lineExtensionAmount" type="string | UdtAmount" required>
+  The total amount for this invoice line, including allowance charges but net of taxes
+</ParamField>
+
+<ParamField path="item" type="Item" required>
+  The item associated with this invoice line
+</ParamField>
+
+<ParamField path="price" type="Price" required>
+  The price of the item associated with this invoice line
+</ParamField>
+
+<ParamField path="uuid" type="string | UdtIdentifier">
+  A universally unique identifier for this invoice line
+</ParamField>
+
+<ParamField path="notes" type="string[] | UdtText[]">
+  Free-form text conveying information that is not contained explicitly in other structures
+</ParamField>
+
+<ParamField path="taxPointDate" type="string | UdtDate">
+  The date of this invoice line, used to indicate the point at which tax becomes applicable
+</ParamField>
+
+<ParamField path="accountingCostCode" type="string | UdtCode">
+  The buyer's accounting cost centre for this invoice line, expressed as a code
+</ParamField>
+
+<ParamField path="accountingCost" type="string | UdtText">
+  The buyer's accounting cost centre for this invoice line, expressed as text
+</ParamField>
+
+<ParamField path="paymentPurposeCode" type="string | UdtCode">
+  A code signifying the business purpose for this payment
+</ParamField>
+
+<ParamField path="freeOfChargeIndicator" type="string | UdtIndicator">
+  An indicator that this invoice line is free of charge (true) or not (false). Default is false.
+</ParamField>
+
+<ParamField path="invoicePeriods" type="PeriodType[]">
+  Invoice periods to which this invoice line applies
+</ParamField>
+
+<ParamField path="orderLineReferences" type="OrderLineReference[]">
+  References to order lines associated with this invoice line
+</ParamField>
+
+<ParamField path="delivery" type="Delivery">
+  Delivery information associated with this invoice line
+</ParamField>
+
+<ParamField path="paymentTerms" type="PaymentTerms">
+  Payment terms associated with this invoice line
+</ParamField>
+
+<ParamField path="taxTotals" type="TaxTotal[]">
+  Tax totals applicable to this invoice line
+</ParamField>
+
+<ParamField path="deliveryTerms" type="DeliveryTerms">
+  Terms and conditions of the delivery associated with this invoice line
+</ParamField>
+
+## Methods
+
+### setId()
+
+Sets the line identifier.
+
+```typescript
+setId(value: string | UdtIdentifier): void
+```
+
+<ParamField path="value" type="string | UdtIdentifier" required>
+  The line ID
+</ParamField>
+
+### setLineExtensionAmount()
+
+Sets the line extension amount (line total before taxes).
+
+```typescript
+setLineExtensionAmount(value: string | UdtAmount, currencyID?: string): void
+```
+
+<ParamField path="value" type="string | UdtAmount" required>
+  The line extension amount
+</ParamField>
+
+<ParamField path="currencyID" type="string" default="COP">
+  The currency code (e.g., "USD", "EUR")
+</ParamField>
+
+### getLineExtensionAmount()
+
+Gets the line extension amount.
+
+```typescript
+getLineExtensionAmount(rawValue?: boolean): string | UdtAmount
+```
+
+<ParamField path="rawValue" type="boolean" default="true">
+  If true, returns the raw string value. If false, returns the UdtAmount instance.
+</ParamField>
+
+<ResponseField name="return" type="string | UdtAmount">
+  The line extension amount
+</ResponseField>
+
+### setTaxTotals()
+
+Sets the array of tax totals for this line.
+
+```typescript
+setTaxTotals(taxTotals: TaxTotal[]): void
+```
+
+<ParamField path="taxTotals" type="TaxTotal[]" required>
+  Array of TaxTotal instances
+</ParamField>
+
+### getTaxTotals()
+
+Returns the array of tax totals.
+
+```typescript
+getTaxTotals(): TaxTotal[]
+```
+
+<ResponseField name="return" type="TaxTotal[]">
+  Array of tax totals
+</ResponseField>
+
+### getPrice()
+
+Returns the price object for this line.
+
+```typescript
+getPrice(): Price
+```
+
+<ResponseField name="return" type="Price">
+  The Price object
+</ResponseField>
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript Basic Invoice Line
+import { 
+  InvoiceLine,
+  Item,
+  Price,
+  SellersItemIdentification,
+  ClassifiedTaxCategory,
+  TaxScheme
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Create the item
+const item = new Item({
+  name: 'Laptop Computer',
+  sellersItemIdentification: new SellersItemIdentification({ id: 'LAP-001' }),
+  classifiedTaxCategory: new ClassifiedTaxCategory({
+    id: 'S',
+    percent: '21',
+    taxScheme: new TaxScheme({ id: 'VAT' })
+  })
+});
+
+// Create the price
+const price = new Price({
+  priceAmount: '1000.00'
+});
+
+// Create the invoice line
+const line = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '2',
+  lineExtensionAmount: '2000.00',
+  item: item,
+  price: price
+});
+```
+
+```typescript With Tax Details
+import { 
+  InvoiceLine,
+  Item,
+  Price,
+  TaxTotal,
+  TaxSubtotal,
+  TaxCategory
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const line = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '5',
+  lineExtensionAmount: '500.00',
+  item: item,
+  price: price
+});
+
+// Add tax information
+const taxCategory = new TaxCategory({
+  id: 'S',
+  percent: '21',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+const taxSubtotal = new TaxSubtotal({
+  taxableAmount: '500.00',
+  taxAmount: '105.00',
+  taxCategory: taxCategory
+});
+
+const taxTotal = new TaxTotal({
+  taxAmount: '105.00',
+  taxSubtotals: [taxSubtotal]
+});
+
+line.setTaxTotals([taxTotal]);
+```
+
+```typescript Complete Invoice Line
+import { 
+  InvoiceLine,
+  Item,
+  Price,
+  TaxTotal,
+  SellersItemIdentification,
+  ClassifiedTaxCategory
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { UdtQuantity } from 'ubl-builder/lib/ubl21/types/UnqualifiedDataTypes';
+
+const item = new Item({
+  name: 'Professional Services - Consulting',
+  descriptions: ['Software architecture consultation'],
+  sellersItemIdentification: new SellersItemIdentification({ id: 'SVC-CONSULT' }),
+  classifiedTaxCategory: new ClassifiedTaxCategory({
+    id: 'S',
+    percent: '21',
+    taxScheme: new TaxScheme({ id: 'VAT' })
+  })
+});
+
+const price = new Price({
+  priceAmount: '150.00',
+  baseQuantity: new UdtQuantity('1', { unitCode: 'HUR' }) // per hour
+});
+
+const line = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: new UdtQuantity('8', { unitCode: 'HUR' }),
+  lineExtensionAmount: '1200.00',
+  notes: ['8 hours of consulting services'],
+  accountingCost: 'DEPT-IT',
+  item: item,
+  price: price,
+  taxTotals: [taxTotal]
+});
+
+// Update line amount if needed
+line.setLineExtensionAmount('1200.00', 'USD');
+```
+
+```typescript Multiple Lines in Invoice
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { InvoiceLine, Item, Price } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Line 1: Product
+const line1 = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '10',
+  lineExtensionAmount: '500.00',
+  item: new Item({
+    name: 'Widget A',
+    sellersItemIdentification: { id: 'WID-A' },
+    classifiedTaxCategory: taxCategory
+  }),
+  price: new Price({ priceAmount: '50.00' })
+});
+
+// Line 2: Service
+const line2 = new InvoiceLine({
+  id: '2',
+  invoicedQuantity: '1',
+  lineExtensionAmount: '200.00',
+  item: new Item({
+    name: 'Installation Service',
+    sellersItemIdentification: { id: 'SVC-INST' },
+    classifiedTaxCategory: taxCategory
+  }),
+  price: new Price({ priceAmount: '200.00' })
+});
+
+// Add lines to invoice
+invoice.addInvoiceLine(line1);
+invoice.addInvoiceLine(line2);
+```
+
+```typescript With Delivery Information
+import { 
+  InvoiceLine,
+  Delivery,
+  PostalAddress
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const deliveryAddress = new PostalAddress({
+  streetName: '789 Warehouse Blvd',
+  cityName: 'Dallas',
+  postalZone: '75201'
+});
+
+const delivery = new Delivery({
+  id: 'DEL-001',
+  quantity: '10',
+  actualDeliveryDate: '2024-03-10',
+  deliveryAddress: deliveryAddress
+});
+
+const line = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '10',
+  lineExtensionAmount: '1000.00',
+  item: item,
+  price: price,
+  delivery: delivery
+});
+```
+
+</CodeGroup>
+
+<Note>
+  The `lineExtensionAmount` should be calculated as `invoicedQuantity * priceAmount` (minus any line-level allowances/charges, before taxes). Always ensure this calculation is accurate to avoid validation errors.
+</Note>
+
+## Calculation Formula
+
+For a basic invoice line:
+
+```
+lineExtensionAmount = invoicedQuantity × price.priceAmount
+```
+
+With taxes:
+
+```
+lineTaxAmount = lineExtensionAmount × taxRate
+lineTotal = lineExtensionAmount + lineTaxAmount
+```
+
+## Related Components
+
+- [Item](#item) - Item information and classification
+- [Price](#price) - Price per unit
+- [TaxTotal](/api/components/tax-total) - Tax calculations for the line
+- [Delivery](/api/components/delivery) - Delivery information
+- [Invoice](/api/invoice) - Parent document containing invoice lines
+
+## Best Practices
+
+1. **Sequential IDs**: Use sequential line IDs ("1", "2", "3") for clarity
+2. **Currency Consistency**: Ensure all amounts use the same currency as the parent invoice
+3. **Quantity Units**: Use appropriate unit codes in UdtQuantity (e.g., "EA" for each, "HUR" for hours)
+4. **Tax Calculation**: Always validate that tax amounts match the declared tax rates
+5. **Line Totals**: Verify that the sum of all line extension amounts equals the invoice's LegalMonetaryTotal.LineExtensionAmount
+
+## UBL Schema Reference
+
+For more information, see the [UBL 2.1 InvoiceLine specification](http://www.datypic.com/sc/ubl21/e-cac_InvoiceLine.html).

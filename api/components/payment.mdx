@@ -1,0 +1,305 @@
+---
+title: "Payment"
+description: "Classes for representing payment information and payment means in UBL documents."
+---
+
+## Overview
+
+The UBL Builder library provides two payment-related classes:
+
+- **PaymentMeans** - Describes the means or method of payment (e.g., bank transfer, credit card)
+- **PaymentType** - Describes actual payment transactions and their details
+
+These classes are used in invoices and other commercial documents to specify how payment should be made or how payment was received.
+
+## PaymentMeans Class
+
+### Import
+
+```typescript
+import { PaymentMeans } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+### Constructor Parameters
+
+<ParamField path="paymentMeansCode" type="string | UdtCode" required>
+  A code signifying the type of this means of payment (e.g., "30" for credit transfer, "48" for credit card)
+</ParamField>
+
+<ParamField path="payeeFinancialAccount" type="string | PayeeFinancialAccount" required>
+  The payee's financial account (bank account information)
+</ParamField>
+
+<ParamField path="id" type="string | UdtIdentifier">
+  An identifier for this means of payment
+</ParamField>
+
+<ParamField path="paymentDueDate" type="string | UdtDate">
+  The date on which payment is due for this means of payment
+</ParamField>
+
+<ParamField path="paymentChannelCode" type="string | UdtCode">
+  A code signifying the payment channel for this means of payment
+</ParamField>
+
+<ParamField path="instructionID" type="string | UdtIdentifier">
+  An identifier for the payment instruction
+</ParamField>
+
+<ParamField path="instructionNotes" type="string[] | UdtText[]">
+  Free-form text conveying payment instructions
+</ParamField>
+
+<ParamField path="paymentID" type="string | UdtIdentifier">
+  An identifier for a payment made using this means of payment
+</ParamField>
+
+### Common Payment Means Codes
+
+- `30` - Credit transfer
+- `31` - Debit transfer
+- `42` - Payment to bank account
+- `48` - Bank card
+- `49` - Direct debit
+- `58` - SEPA credit transfer
+
+## PaymentType Class
+
+### Import
+
+```typescript
+import { PaymentType, PrepaidPayment } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+### Constructor Parameters
+
+<ParamField path="id" type="string | UdtIdentifier" required>
+  An identifier for this payment
+</ParamField>
+
+<ParamField path="paidAmount" type="string | UdtAmount" required>
+  The amount of this payment
+</ParamField>
+
+<ParamField path="paidDate" type="string | UdtDate" required>
+  The date on which this payment was made
+</ParamField>
+
+<ParamField path="paidTime" type="string | UdtTime" required>
+  The time at which this payment was made
+</ParamField>
+
+<ParamField path="instructionID" type="string | UdtIdentifier" required>
+  An identifier for the payment instruction
+</ParamField>
+
+<ParamField path="receivedDate" type="string | UdtDate" required>
+  The date on which this payment was received
+</ParamField>
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript PaymentMeans - Bank Transfer
+import { PaymentMeans, PayeeFinancialAccount } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const payeeAccount = new PayeeFinancialAccount({
+  id: 'BE71096123456769',
+  name: 'Acme Corporation',
+  financialInstitutionBranch: {
+    id: 'GEBABEBB'
+  }
+});
+
+const paymentMeans = new PaymentMeans({
+  paymentMeansCode: '30', // Credit transfer
+  paymentDueDate: '2024-04-06',
+  instructionNotes: ['Please include invoice number in payment reference'],
+  payeeFinancialAccount: payeeAccount
+});
+```
+
+```typescript PaymentMeans - Credit Card
+import { PaymentMeans } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const paymentMeans = new PaymentMeans({
+  paymentMeansCode: '48', // Bank card
+  paymentChannelCode: 'CREDIT_CARD',
+  instructionID: 'CC-PAYMENT-001',
+  payeeFinancialAccount: merchantAccount
+});
+```
+
+```typescript PaymentMeans - SEPA Transfer
+import { PaymentMeans, PayeeFinancialAccount } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const sepaAccount = new PayeeFinancialAccount({
+  id: 'DE89370400440532013000',
+  name: 'Supplier GmbH',
+  financialInstitutionBranch: {
+    id: 'COBADEFFXXX',
+    name: 'Commerzbank'
+  }
+});
+
+const paymentMeans = new PaymentMeans({
+  id: 'SEPA-001',
+  paymentMeansCode: '58', // SEPA credit transfer
+  paymentDueDate: '2024-04-06',
+  instructionID: 'SEPA-INV-001',
+  instructionNotes: [
+    'SEPA payment',
+    'Reference: INV-001'
+  ],
+  payeeFinancialAccount: sepaAccount
+});
+```
+
+```typescript PaymentType - Prepaid Payment
+import { PaymentType } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { UdtAmount } from 'ubl-builder/lib/ubl21/types/UnqualifiedDataTypes';
+
+const prepaidPayment = new PaymentType({
+  id: 'PREPAY-001',
+  paidAmount: new UdtAmount('500.00', { currencyID: 'USD' }),
+  paidDate: '2024-02-15',
+  paidTime: '14:30:00',
+  receivedDate: '2024-02-15',
+  instructionID: 'ADVANCE-PAYMENT'
+});
+```
+
+```typescript In Invoice Context
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { 
+  PaymentMeans, 
+  PayeeFinancialAccount 
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Set payment means
+const payeeAccount = new PayeeFinancialAccount({
+  id: 'US12BANK1234567890',
+  name: 'Acme Corporation',
+  financialInstitutionBranch: {
+    id: 'BANKUS33XXX',
+    name: 'Bank of America'
+  }
+});
+
+const paymentMeans = new PaymentMeans({
+  paymentMeansCode: '30',
+  paymentDueDate: '2024-04-05', // 30 days from invoice date
+  instructionNotes: ['Wire transfer preferred'],
+  payeeFinancialAccount: payeeAccount
+});
+
+invoice.setPaymentMeans([paymentMeans]);
+```
+
+```typescript Multiple Payment Methods
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { PaymentMeans } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Bank transfer option
+const bankTransfer = new PaymentMeans({
+  id: 'PM-1',
+  paymentMeansCode: '30',
+  paymentDueDate: '2024-04-05',
+  payeeFinancialAccount: bankAccount
+});
+
+// Credit card option
+const creditCard = new PaymentMeans({
+  id: 'PM-2',
+  paymentMeansCode: '48',
+  paymentChannelCode: 'ONLINE',
+  payeeFinancialAccount: merchantAccount
+});
+
+// Add both payment methods
+invoice.setPaymentMeans([bankTransfer, creditCard]);
+```
+
+```typescript With Prepaid Amount
+import { 
+  Invoice,
+  PaymentMeans,
+  PaymentType,
+  LegalMonetaryTotal
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Record prepaid payment
+const prepaidPayment = new PaymentType({
+  id: 'PREPAY-001',
+  paidAmount: '1000.00',
+  paidDate: '2024-02-01',
+  paidTime: '10:00:00',
+  receivedDate: '2024-02-01',
+  instructionID: 'DEPOSIT'
+});
+
+// Set payment means for remaining balance
+const paymentMeans = new PaymentMeans({
+  paymentMeansCode: '30',
+  paymentDueDate: '2024-04-05',
+  payeeFinancialAccount: account
+});
+
+invoice.setPaymentMeans([paymentMeans]);
+
+// Legal monetary total reflects prepaid amount
+const monetaryTotal = new LegalMonetaryTotal({
+  lineExtensionAmount: '5000.00',
+  taxExclusiveAmount: '5000.00',
+  taxInclusiveAmount: '6050.00',
+  prepaidAmount: '1000.00',
+  payableAmount: '5050.00' // 6050 - 1000
+});
+
+invoice.setLegalMonetaryTotal(monetaryTotal);
+```
+
+</CodeGroup>
+
+<Note>
+  **PaymentType** is also exported as **PrepaidPayment** to provide semantic clarity when representing advance payments or deposits. Both exports reference the same class implementation.
+</Note>
+
+## Payment Instructions Best Practices
+
+1. **Payment Terms**: Clearly specify payment due dates and terms
+2. **Account Details**: Provide complete and accurate bank account information
+3. **References**: Include instructions for payment references to ensure proper allocation
+4. **Multiple Methods**: You can specify multiple payment means to give customers options
+5. **Prepaid Amounts**: When recording prepaid amounts, ensure they're properly reflected in the LegalMonetaryTotal
+
+## Related Components
+
+- PayeeFinancialAccount - Bank account details for receiving payment
+- LegalMonetaryTotal - Includes prepaid amounts and payable amounts
+- PaymentTerms - Detailed payment terms and conditions
+- [Invoice](/api/invoice) - Parent document containing payment information
+
+## UBL Schema References
+
+- [PaymentMeans specification](http://www.datypic.com/sc/ubl21/e-cac_PaymentMeans.html)
+- [Payment specification](http://www.datypic.com/sc/ubl21/e-cac_Payment.html)

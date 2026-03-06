@@ -1,0 +1,289 @@
+---
+title: "TaxTotal"
+description: "A class representing the total tax amount for a particular taxation scheme."
+---
+
+## Overview
+
+The `TaxTotal` class represents the total tax amount for a particular taxation scheme (e.g., VAT, Sales Tax). It contains the aggregated tax amount and detailed breakdowns through tax subtotals. This component is essential in invoices and other commercial documents for calculating and reporting tax obligations.
+
+## Class Definition
+
+```typescript
+import { TaxTotal } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+## Constructor Parameters
+
+<ParamField path="taxAmount" type="string | UdtAmount" required>
+  The total tax amount for a particular taxation scheme (e.g., VAT). This is the sum of all tax subtotals for each tax category within the taxation scheme.
+</ParamField>
+
+<ParamField path="taxSubtotals" type="TaxSubtotal[]" required>
+  An array of tax subtotals, where each subtotal represents a different tax category or rate. The sum of these subtotals equals the taxAmount.
+</ParamField>
+
+<ParamField path="roundingAmount" type="string | UdtAmount">
+  The rounding amount (positive or negative) added to the calculated tax total to produce the rounded taxAmount
+</ParamField>
+
+<ParamField path="taxEvidenceIndicator" type="string | UdtIndicator">
+  An indicator that this total is recognized as legal evidence for taxation purposes (true) or not (false)
+</ParamField>
+
+## Methods
+
+### setTaxAmount()
+
+Sets the total tax amount.
+
+```typescript
+setTaxAmount(value: string | UdtAmount): void
+```
+
+<ParamField path="value" type="string | UdtAmount" required>
+  The tax amount. Can be a string (e.g., "19.00") or a UdtAmount instance.
+</ParamField>
+
+### getTaxAmount()
+
+Gets the total tax amount.
+
+```typescript
+getTaxAmount(raw?: boolean): string | UdtAmount
+```
+
+<ParamField path="raw" type="boolean" default="true">
+  If true, returns the raw string value. If false, returns the UdtAmount instance.
+</ParamField>
+
+<ResponseField name="return" type="string | UdtAmount">
+  The tax amount as a string (if raw=true) or UdtAmount instance (if raw=false)
+</ResponseField>
+
+### getTaxSubtotals()
+
+Returns the array of tax subtotals.
+
+```typescript
+getTaxSubtotals(): TaxSubtotal[]
+```
+
+<ResponseField name="return" type="TaxSubtotal[]">
+  Array of tax subtotals
+</ResponseField>
+
+### setTaxSubtotals()
+
+Sets the array of tax subtotals.
+
+```typescript
+setTaxSubtotals(taxSubtotals: TaxSubtotal[]): void
+```
+
+<ParamField path="taxSubtotals" type="TaxSubtotal[]" required>
+  Array of TaxSubtotal instances. All items must be instances of the TaxSubtotal class.
+</ParamField>
+
+### calculateTotalTaxAmount()
+
+Calculates the total tax amount by summing all tax subtotals.
+
+```typescript
+calculateTotalTaxAmount(): number
+```
+
+<ResponseField name="return" type="number">
+  The calculated total tax amount as a number
+</ResponseField>
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript Basic Example
+import { 
+  TaxTotal, 
+  TaxSubtotal,
+  TaxCategory
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { TaxScheme } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Create a tax category
+const taxCategory = new TaxCategory({
+  id: 'S',
+  percent: '21',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+// Create a tax subtotal
+const taxSubtotal = new TaxSubtotal({
+  taxableAmount: '100.00',
+  taxAmount: '21.00',
+  taxCategory: taxCategory
+});
+
+// Create tax total
+const taxTotal = new TaxTotal({
+  taxAmount: '21.00',
+  taxSubtotals: [taxSubtotal]
+});
+```
+
+```typescript Multiple Tax Rates
+import { 
+  TaxTotal, 
+  TaxSubtotal,
+  TaxCategory,
+  TaxScheme
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Standard rate (21%)
+const standardCategory = new TaxCategory({
+  id: 'S',
+  percent: '21',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+const standardSubtotal = new TaxSubtotal({
+  taxableAmount: '100.00',
+  taxAmount: '21.00',
+  taxCategory: standardCategory
+});
+
+// Reduced rate (10%)
+const reducedCategory = new TaxCategory({
+  id: 'AA',
+  percent: '10',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+const reducedSubtotal = new TaxSubtotal({
+  taxableAmount: '50.00',
+  taxAmount: '5.00',
+  taxCategory: reducedCategory
+});
+
+// Create tax total with multiple rates
+const taxTotal = new TaxTotal({
+  taxAmount: '26.00', // 21.00 + 5.00
+  taxSubtotals: [standardSubtotal, reducedSubtotal]
+});
+
+// Verify calculation
+const calculatedTotal = taxTotal.calculateTotalTaxAmount();
+console.log(calculatedTotal); // 26
+```
+
+```typescript In Invoice Context
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { 
+  TaxTotal, 
+  TaxSubtotal,
+  TaxCategory,
+  TaxScheme
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Create tax information
+const taxCategory = new TaxCategory({
+  id: 'S',
+  percent: '21',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+const taxSubtotal = new TaxSubtotal({
+  taxableAmount: '1000.00',
+  taxAmount: '210.00',
+  taxCategory: taxCategory
+});
+
+const taxTotal = new TaxTotal({
+  taxAmount: '210.00',
+  taxSubtotals: [taxSubtotal]
+});
+
+// Add to invoice
+invoice.setTaxTotals([taxTotal]);
+```
+
+```typescript With Rounding
+import { TaxTotal, TaxSubtotal } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { UdtAmount } from 'ubl-builder/lib/ubl21/types/UnqualifiedDataTypes';
+
+const taxSubtotal = new TaxSubtotal({
+  taxableAmount: '99.99',
+  taxAmount: '20.998', // Unrounded: 99.99 * 0.21 = 20.9979
+  taxCategory: taxCategory
+});
+
+// Tax total with rounding adjustment
+const taxTotal = new TaxTotal({
+  taxAmount: new UdtAmount('21.00', { currencyID: 'EUR' }),
+  roundingAmount: new UdtAmount('0.002', { currencyID: 'EUR' }),
+  taxSubtotals: [taxSubtotal]
+});
+```
+
+```typescript In Invoice Line
+import { 
+  InvoiceLine,
+  TaxTotal,
+  TaxSubtotal,
+  Item,
+  Price
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoiceLine = new InvoiceLine({
+  id: '1',
+  invoicedQuantity: '10',
+  lineExtensionAmount: '100.00',
+  item: new Item({
+    name: 'Product A',
+    sellersItemIdentification: { id: 'SKU-001' },
+    classifiedTaxCategory: taxCategory
+  }),
+  price: new Price({ priceAmount: '10.00' })
+});
+
+// Add line-level tax total
+const lineTaxTotal = new TaxTotal({
+  taxAmount: '21.00',
+  taxSubtotals: [taxSubtotal]
+});
+
+invoiceLine.setTaxTotals([lineTaxTotal]);
+```
+
+</CodeGroup>
+
+<Note>
+  The `TaxTotal` class is also exported as `WithholdingTaxTotal` for representing withholding taxes. Both exports reference the same class implementation.
+</Note>
+
+## Tax Calculation Notes
+
+1. **Tax Subtotals**: Each `TaxSubtotal` represents a different tax category or rate. The sum of all subtotal tax amounts should equal the `taxAmount` in the `TaxTotal`.
+
+2. **Rounding**: Use the `roundingAmount` field when you need to adjust for rounding differences between the sum of subtotals and the final tax amount.
+
+3. **Multiple Tax Rates**: When an invoice contains items with different tax rates, create separate `TaxSubtotal` instances for each rate.
+
+4. **Document vs Line Level**: Tax totals can appear at both the document level (total taxes for the entire invoice) and at the line level (taxes for individual invoice lines).
+
+## Related Components
+
+- [TaxSubtotal](#taxsubtotal) - Individual tax category breakdowns
+- TaxCategory - Tax category information (rate, type)
+- TaxScheme - Taxation scheme identifier (VAT, GST, etc.)
+- [InvoiceLine](/api/components/invoice-line) - Uses tax totals at the line level
+- [Invoice](/api/invoice) - Uses tax totals at the document level
+
+## UBL Schema Reference
+
+For more information, see the [UBL 2.1 TaxTotal specification](http://www.datypic.com/sc/ubl21/e-cac_TaxTotal.html).

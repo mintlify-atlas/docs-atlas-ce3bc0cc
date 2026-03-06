@@ -1,0 +1,357 @@
+---
+title: "Hash Utilities (SHAs)"
+description: "Cryptographic hash functions for UBL document signing and verification"
+---
+
+## Overview
+
+The hash utilities module provides classes for generating cryptographic hashes using various SHA algorithms. These are commonly used for digital signatures in UBL documents.
+
+**Source:** `src/tools/shas.ts`
+
+---
+
+## SHA256
+
+Class for generating SHA-256 cryptographic hashes.
+
+```typescript
+class SHA256 {
+  getHash(content: string, inputEncoding?: string, outputEncoding?: string): string
+  getAlgorithmName(): string
+}
+```
+
+### Methods
+
+#### getHash
+
+Generates a SHA-256 hash of the provided content.
+
+<ParamField path="content" type="string" required>
+  The string content to hash
+</ParamField>
+
+<ParamField path="inputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="utf8">
+  Encoding of the input content
+</ParamField>
+
+<ParamField path="outputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="base64">
+  Encoding format for the output hash
+</ParamField>
+
+**Returns:** `string` - The computed hash in the specified output encoding
+
+#### getAlgorithmName
+
+Returns the W3C algorithm identifier URI for SHA-256.
+
+**Returns:** `string` - `"http://www.w3.org/2001/04/xmlenc#sha256"`
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Usage
+import { SHA256 } from 'ubl-builder';
+
+const hasher = new SHA256();
+const hash = hasher.getHash('abc123');
+console.log(hash); // Base64-encoded SHA-256 hash
+```
+
+```typescript Hex Output
+import { SHA256 } from 'ubl-builder';
+
+const hasher = new SHA256();
+const hexHash = hasher.getHash('abc123', 'utf8', 'hex');
+console.log(hexHash); // Hex-encoded hash
+```
+
+```typescript Get Algorithm URI
+import { SHA256 } from 'ubl-builder';
+
+const hasher = new SHA256();
+const algorithmUri = hasher.getAlgorithmName();
+console.log(algorithmUri); // "http://www.w3.org/2001/04/xmlenc#sha256"
+```
+
+</CodeGroup>
+
+---
+
+## SHA384
+
+Class for generating SHA-384 cryptographic hashes.
+
+```typescript
+class SHA384 {
+  getHash(content: string, inputEncoding?: string, outputEncoding?: string): string
+  getAlgorithmName(): string
+}
+```
+
+### Methods
+
+#### getHash
+
+Generates a SHA-384 hash of the provided content.
+
+<ParamField path="content" type="string" required>
+  The string content to hash
+</ParamField>
+
+<ParamField path="inputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="utf8">
+  Encoding of the input content
+</ParamField>
+
+<ParamField path="outputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="hex">
+  Encoding format for the output hash
+</ParamField>
+
+**Returns:** `string` - The computed hash in the specified output encoding
+
+#### getAlgorithmName
+
+Returns the W3C algorithm identifier URI for SHA-384.
+
+**Returns:** `string` - `"http://www.w3.org/2001/04/xmlenc#sha256"`
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Usage
+import { SHA384 } from 'ubl-builder';
+
+const hasher = new SHA384();
+const hash = hasher.getHash('abc123');
+console.log(hash); // Hex-encoded SHA-384 hash (default)
+```
+
+```typescript Base64 Output
+import { SHA384 } from 'ubl-builder';
+
+const hasher = new SHA384();
+const base64Hash = hasher.getHash('abc123', 'utf8', 'base64');
+console.log(base64Hash); // Base64-encoded hash
+```
+
+</CodeGroup>
+
+---
+
+## SHA1
+
+Class for generating SHA-1 cryptographic hashes.
+
+<Note>
+  SHA-1 is considered cryptographically weak for security-critical applications. Use SHA-256 or stronger algorithms for new implementations.
+</Note>
+
+```typescript
+class SHA1 {
+  getHash(content: string, inputEncoding?: string, outputEncoding?: string): string
+  getAlgorithmName(): string
+}
+```
+
+### Methods
+
+#### getHash
+
+Generates a SHA-1 hash of the provided content.
+
+<ParamField path="content" type="string" required>
+  The string content to hash
+</ParamField>
+
+<ParamField path="inputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="utf8">
+  Encoding of the input content
+</ParamField>
+
+<ParamField path="outputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="base64">
+  Encoding format for the output hash
+</ParamField>
+
+**Returns:** `string` - The computed hash in the specified output encoding
+
+#### getAlgorithmName
+
+Returns the W3C algorithm identifier URI for SHA-1.
+
+**Returns:** `string` - `"http://www.w3.org/2000/09/xmldsig#sha1"`
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Usage
+import { SHA1 } from 'ubl-builder';
+
+const hasher = new SHA1();
+const hash = hasher.getHash('abc123');
+console.log(hash); // Base64-encoded SHA-1 hash
+```
+
+```typescript Legacy System Compatibility
+import { SHA1 } from 'ubl-builder';
+
+// For compatibility with older systems requiring SHA-1
+const hasher = new SHA1();
+const legacyHash = hasher.getHash('document-content', 'utf8', 'base64');
+```
+
+</CodeGroup>
+
+---
+
+## SHA512
+
+Class for generating SHA-512 cryptographic hashes.
+
+```typescript
+class SHA512 {
+  getHash(content: string, inputEncoding?: string, outputEncoding?: string): string
+  getAlgorithmName(): string
+}
+```
+
+### Methods
+
+#### getHash
+
+Generates a SHA-512 hash of the provided content.
+
+<ParamField path="content" type="string" required>
+  The string content to hash
+</ParamField>
+
+<ParamField path="inputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="utf8">
+  Encoding of the input content
+</ParamField>
+
+<ParamField path="outputEncoding" type="'utf8' | 'base64' | 'binary' | 'hex'" default="base64">
+  Encoding format for the output hash
+</ParamField>
+
+**Returns:** `string` - The computed hash in the specified output encoding
+
+#### getAlgorithmName
+
+Returns the W3C algorithm identifier URI for SHA-512.
+
+**Returns:** `string` - `"http://www.w3.org/2001/04/xmlenc#sha512"`
+
+### Examples
+
+<CodeGroup>
+
+```typescript Basic Usage
+import { SHA512 } from 'ubl-builder';
+
+const hasher = new SHA512();
+const hash = hasher.getHash('abc123');
+console.log(hash); // Base64-encoded SHA-512 hash
+```
+
+```typescript High-Security Hashing
+import { SHA512 } from 'ubl-builder';
+
+const hasher = new SHA512();
+const xmlContent = '<Invoice>...</Invoice>';
+const signature = hasher.getHash(xmlContent, 'utf8', 'base64');
+
+console.log('Document hash:', signature);
+```
+
+```typescript Multiple Encodings
+import { SHA512 } from 'ubl-builder';
+
+const hasher = new SHA512();
+const content = 'important-document';
+
+const base64 = hasher.getHash(content, 'utf8', 'base64');
+const hex = hasher.getHash(content, 'utf8', 'hex');
+
+console.log('Base64:', base64);
+console.log('Hex:', hex);
+```
+
+</CodeGroup>
+
+---
+
+## Common Usage Patterns
+
+<CodeGroup>
+
+```typescript Document Signing
+import { SHA256 } from 'ubl-builder';
+
+// Generate hash for UBL document signing
+const xmlDocument = invoice.getXML();
+const hasher = new SHA256();
+const documentHash = hasher.getHash(xmlDocument, 'utf8', 'base64');
+const algorithmUri = hasher.getAlgorithmName();
+
+console.log('Hash:', documentHash);
+console.log('Algorithm:', algorithmUri);
+```
+
+```typescript Verify Consistency
+import { SHA256 } from 'ubl-builder';
+import * as crypto from 'crypto';
+
+// Verify hash matches Node.js native crypto
+const content = 'test-content';
+const hasher = new SHA256();
+const builderHash = hasher.getHash(content, 'utf8', 'hex');
+
+const nativeHash = crypto
+  .createHash('sha256')
+  .update(content, 'utf8')
+  .digest('hex');
+
+console.log('Match:', builderHash === nativeHash); // true
+```
+
+```typescript Algorithm Selection
+import { SHA1, SHA256, SHA384, SHA512 } from 'ubl-builder';
+
+const content = 'document-to-sign';
+
+// Choose algorithm based on requirements
+const algorithms = {
+  legacy: new SHA1(),    // For legacy system compatibility
+  standard: new SHA256(), // Most common for UBL
+  strong: new SHA384(),   // Higher security
+  maximum: new SHA512()   // Maximum security
+};
+
+const hashes = {
+  legacy: algorithms.legacy.getHash(content),
+  standard: algorithms.standard.getHash(content),
+  strong: algorithms.strong.getHash(content),
+  maximum: algorithms.maximum.getHash(content)
+};
+
+console.log('Available hashes:', hashes);
+```
+
+</CodeGroup>
+
+### Use Cases
+
+- Digital signatures for UBL invoices and documents
+- Document integrity verification
+- Compliance with XML signature standards (XMLDSig)
+- Cryptographic operations in e-invoicing systems
+- Content verification and tamper detection
+
+### Algorithm Recommendations
+
+- **SHA-256**: Recommended for most UBL document signing scenarios
+- **SHA-384**: For enhanced security requirements
+- **SHA-512**: For maximum security or specific regulatory requirements
+- **SHA-1**: Only for legacy system compatibility (not recommended for new implementations)

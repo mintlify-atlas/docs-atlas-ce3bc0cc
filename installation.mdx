@@ -1,0 +1,246 @@
+---
+title: Installation
+description: Install and configure UBL Builder in your TypeScript or JavaScript project
+---
+
+## Prerequisites
+
+Before installing UBL Builder, ensure you have:
+
+<Steps>
+  <Step title="Node.js">
+    Node.js version 14 or higher installed
+  </Step>
+  <Step title="Package Manager">
+    npm, yarn, or pnpm available in your project
+  </Step>
+  <Step title="TypeScript (Recommended)">
+    TypeScript 4.0+ for full type safety benefits
+  </Step>
+</Steps>
+
+## Package Installation
+
+Install UBL Builder using your preferred package manager:
+
+<CodeGroup>
+
+```bash npm
+npm install ubl-builder
+```
+
+```bash yarn
+yarn add ubl-builder
+```
+
+```bash pnpm
+pnpm add ubl-builder
+```
+
+</CodeGroup>
+
+## Package Details
+
+Once installed, you'll have access to:
+
+- **Main Export**: `Invoice` class for building UBL 2.1 invoices
+- **Type Definitions**: Full TypeScript types for all components
+- **Aggregate Components**: Pre-built UBL components for parties, addresses, taxes, etc.
+- **Data Types**: UBL Unqualified Data Types (UDT)
+
+<Info>
+  The package is distributed as compiled JavaScript with TypeScript declaration files, so it works in both TypeScript and JavaScript projects.
+</Info>
+
+## Importing the Library
+
+### TypeScript / ES Modules
+
+```typescript
+import { Invoice } from 'ubl-builder';
+import type { InvoiceLineParams, PartyParams } from 'ubl-builder';
+```
+
+### CommonJS / Node.js
+
+```javascript
+const { Invoice } = require('ubl-builder');
+```
+
+### Available Exports
+
+The main entry point exports:
+
+```typescript
+import {
+  // Document Types
+  Invoice,
+  
+  // Core Data Types
+  CctAmountType,
+  CctBinaryObjectType,
+  
+  // Common Components
+  AddressLine,
+  Address,
+  
+  // All UDT Types
+  UdtTypes
+} from 'ubl-builder';
+```
+
+<Note>
+  Most aggregate components are accessed through the `Invoice` class methods rather than direct imports.
+</Note>
+
+## TypeScript Configuration
+
+For optimal TypeScript support, ensure your `tsconfig.json` includes:
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "target": "ES2015",
+    "module": "commonjs",
+    "lib": ["ES2015"],
+    "declaration": true,
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true
+  }
+}
+```
+
+<Tip>
+  Enable `strict` mode to catch potential issues at compile time!
+</Tip>
+
+## Dependencies
+
+UBL Builder includes the following dependencies (automatically installed):
+
+| Package | Version | Purpose |
+|---------|---------|----------|
+| `@xmldom/xmldom` | ^0.8.10 | XML DOM implementation |
+| `xmlbuilder` | ^15.1.1 | XML document construction |
+| `xpath` | 0.0.29 | XPath query support |
+| `weeknumber` | ^1.1.2 | Date utilities |
+
+<Warning>
+  These dependencies are bundled with the package. You don't need to install them separately.
+</Warning>
+
+## Verification
+
+Verify your installation by running a simple test:
+
+```typescript test.ts
+import { Invoice } from 'ubl-builder';
+
+const invoice = new Invoice('TEST-001', {});
+console.log('UBL Builder installed successfully!');
+```
+
+Run the test:
+
+<CodeGroup>
+
+```bash ts-node
+ts-node test.ts
+```
+
+```bash node
+node test.js
+```
+
+</CodeGroup>
+
+You should see: `UBL Builder installed successfully!`
+
+## Development Setup
+
+If you're contributing to UBL Builder or want to build from source:
+
+<Steps>
+  <Step title="Clone the Repository">
+    ```bash
+    git clone https://github.com/pipesanta/ubl-builder.git
+    cd ubl-builder
+    ```
+  </Step>
+  
+  <Step title="Install Dependencies">
+    ```bash
+    npm install
+    ```
+  </Step>
+  
+  <Step title="Build the Project">
+    ```bash
+    npm run build
+    ```
+  </Step>
+  
+  <Step title="Run Tests">
+    ```bash
+    npm test
+    ```
+  </Step>
+</Steps>
+
+### Development Scripts
+
+```json package.json
+{
+  "scripts": {
+    "build": "tsc",
+    "test": "jest --config jestconfig.json",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "lint": "tslint -p tsconfig.json"
+  }
+}
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Module not found error">
+    Ensure you've installed the package correctly:
+    ```bash
+    npm install ubl-builder --save
+    ```
+    
+    Check that `node_modules` contains the `ubl-builder` directory.
+  </Accordion>
+  
+  <Accordion title="TypeScript type errors">
+    Make sure your TypeScript version is 4.0 or higher:
+    ```bash
+    npm install typescript@latest --save-dev
+    ```
+    
+    Enable `esModuleInterop` in your `tsconfig.json`.
+  </Accordion>
+  
+  <Accordion title="Runtime errors with XML generation">
+    The XML dependencies should be installed automatically. If you encounter issues:
+    ```bash
+    npm install @xmldom/xmldom xmlbuilder xpath --save
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart Guide" icon="rocket" href="/quickstart">
+    Build your first UBL invoice
+  </Card>
+  <Card title="API Reference" icon="book" href="/api/invoice">
+    Explore all available methods and types
+  </Card>
+</CardGroup>

@@ -1,0 +1,294 @@
+---
+title: "Party"
+description: "A class to describe an organization, sub-organization, or individual fulfilling a role in a business process."
+---
+
+## Overview
+
+The `Party` class represents an organization, sub-organization, or individual fulfilling a role in a business process. It's one of the most commonly used aggregate components in UBL documents, particularly in invoices where it represents buyers, sellers, and other parties involved in the transaction.
+
+## Class Definition
+
+```typescript
+import { Party } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+## Constructor Parameters
+
+<ParamField path="postalAddress" type="PostalAddress" required>
+  The party's postal address
+</ParamField>
+
+<ParamField path="partyTaxSchemes" type="PartyTaxScheme[]" required>
+  Tax schemes applying to this party
+</ParamField>
+
+<ParamField path="partyLegalEntities" type="PartyLegalEntity[]" required>
+  Description of this party as a legal entity
+</ParamField>
+
+<ParamField path="EndpointID" type="string | UdtIdentifier" required>
+  An identifier for the end point of the routing service (e.g., EAN Location Number, GLN)
+</ParamField>
+
+<ParamField path="markCareIndicator" type="string | UdtIndicator">
+  An indicator that this party is "care of" (c/o) (true) or not (false)
+</ParamField>
+
+<ParamField path="markAttentionIndicator" type="string | UdtIndicator">
+  An indicator that this party is "for the attention of" (FAO) (true) or not (false)
+</ParamField>
+
+<ParamField path="websiteURI" type="string | UdtIdentifier">
+  The URI that identifies this party's web site
+</ParamField>
+
+<ParamField path="logoReferenceID" type="string | UdtIdentifier">
+  An identifier for this party's logo
+</ParamField>
+
+<ParamField path="industryClassificationCode" type="string | UdtCode">
+  This party's Industry Classification Code
+</ParamField>
+
+<ParamField path="partyIdentifications" type="PartyIdentification[]">
+  An array of identifiers for this party
+</ParamField>
+
+<ParamField path="partyNames" type="PartyName[]">
+  An array of names for this party
+</ParamField>
+
+<ParamField path="language" type="Language[]">
+  The language associated with this party
+</ParamField>
+
+<ParamField path="contact" type="Contact">
+  The primary contact for this party
+</ParamField>
+
+## Methods
+
+### addPartyName()
+
+Adds a party name to the party.
+
+```typescript
+addPartyName(value: PartyName | string): void
+```
+
+<ParamField path="value" type="PartyName | string" required>
+  The party name to add. Can be a PartyName instance or a string.
+</ParamField>
+
+### addPartyTaxScheme()
+
+Adds a tax scheme to the party.
+
+```typescript
+addPartyTaxScheme(value: PartyTaxScheme | PartyTaxSchemeParams): void
+```
+
+<ParamField path="value" type="PartyTaxScheme | PartyTaxSchemeParams" required>
+  The tax scheme to add
+</ParamField>
+
+### addPartyLegalEntity()
+
+Adds a legal entity description to the party.
+
+```typescript
+addPartyLegalEntity(value: PartyLegalEntity): void
+```
+
+<ParamField path="value" type="PartyLegalEntity" required>
+  The party legal entity to add
+</ParamField>
+
+### addPartyIdentification()
+
+Adds an identification to the party.
+
+```typescript
+addPartyIdentification(value: PartyIdentification | PartyIdentificationParams): void
+```
+
+<ParamField path="value" type="PartyIdentification | PartyIdentificationParams" required>
+  The party identification to add
+</ParamField>
+
+### setContact()
+
+Sets the primary contact for the party.
+
+```typescript
+setContact(value: Contact): void
+```
+
+<ParamField path="value" type="Contact" required>
+  The contact information
+</ParamField>
+
+### setPhysicalLocation()
+
+Sets the physical location of the party.
+
+```typescript
+setPhysicalLocation(value: PhysicalLocation): void
+```
+
+<ParamField path="value" type="PhysicalLocation" required>
+  The physical location
+</ParamField>
+
+### getTaxSchemes()
+
+Returns the array of tax schemes for this party.
+
+```typescript
+getTaxSchemes(): PartyTaxScheme[]
+```
+
+<ResponseField name="return" type="PartyTaxScheme[]">
+  Array of tax schemes
+</ResponseField>
+
+## Usage Example
+
+### Creating a Supplier Party for an Invoice
+
+<CodeGroup>
+
+```typescript Basic Example
+import { 
+  Party, 
+  PostalAddress, 
+  PartyTaxScheme, 
+  PartyLegalEntity,
+  PartyName,
+  PartyIdentification
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+import { TaxScheme } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+// Create supplier party
+const supplierParty = new Party({
+  EndpointID: '800123456',
+  postalAddress: new PostalAddress({
+    streetName: '123 Main Street',
+    cityName: 'New York',
+    postalZone: '10001',
+    country: new Country({ name: 'United States' })
+  }),
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+
+// Add party name
+supplierParty.addPartyName('Acme Corporation');
+
+// Add party identification
+supplierParty.addPartyIdentification({
+  id: '123456789'
+});
+
+// Add tax scheme
+supplierParty.addPartyTaxScheme({
+  registrationName: 'Acme Corporation',
+  companyID: '123456789',
+  taxScheme: new TaxScheme({ id: 'VAT' })
+});
+
+// Add legal entity
+supplierParty.addPartyLegalEntity(
+  new PartyLegalEntity({
+    registrationName: 'Acme Corporation',
+    companyID: '123456789'
+  })
+);
+```
+
+```typescript With Contact Information
+import { 
+  Party, 
+  PostalAddress, 
+  Contact
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const customerParty = new Party({
+  EndpointID: '800987654',
+  postalAddress: new PostalAddress({
+    streetName: '456 Oak Avenue',
+    cityName: 'Los Angeles',
+    postalZone: '90001',
+    country: new Country({ name: 'United States' })
+  }),
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+
+customerParty.addPartyName('Customer Inc.');
+
+// Add contact information
+customerParty.setContact(new Contact({
+  name: 'John Doe',
+  telephone: '+1-555-1234',
+  electronicMail: 'john.doe@customer.com'
+}));
+```
+
+```typescript In Invoice Context
+import { Invoice } from 'ubl-builder/lib/ubl21/Invoice';
+import { Party } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const invoice = new Invoice({
+  id: 'INV-001',
+  issueDate: '2024-03-06',
+  invoiceTypeCode: '01'
+});
+
+// Set supplier party
+const supplier = new Party({
+  EndpointID: '800123456',
+  postalAddress: supplierAddress,
+  partyTaxSchemes: [supplierTaxScheme],
+  partyLegalEntities: [supplierLegalEntity]
+});
+supplier.addPartyName('Supplier Corp');
+
+invoice.setAccountingSupplierParty({
+  party: supplier
+});
+
+// Set customer party
+const customer = new Party({
+  EndpointID: '800987654',
+  postalAddress: customerAddress,
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+customer.addPartyName('Customer Ltd');
+
+invoice.setAccountingCustomerParty({
+  party: customer
+});
+```
+
+</CodeGroup>
+
+<Note>
+  The Party class is exported under multiple aliases including `IssuerParty`, `TaxRepresentativeParty`, `CarrierParty`, `DeliveryParty`, `NotifyParty`, and `DespatchParty`. These all refer to the same Party class but provide semantic meaning when used in different contexts.
+</Note>
+
+## Related Components
+
+- [Address](/api/components/address) - For address information
+- [PostalAddress](/api/components/address#postaladdress) - For postal address information
+- Contact - For contact details
+- PartyTaxScheme - For tax registration information
+- PartyLegalEntity - For legal entity information
+- PartyIdentification - For party identifiers
+- PartyName - For party names
+
+## UBL Schema Reference
+
+For more information, see the [UBL 2.1 Party specification](http://www.datypic.com/sc/ubl21/e-cac_IssuerParty.html).

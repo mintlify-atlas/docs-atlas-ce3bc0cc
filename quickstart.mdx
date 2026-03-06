@@ -1,80 +1,405 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Create your first UBL 2.1 compliant invoice in minutes
 ---
 
-## Get started in three steps
+## Overview
 
-Get your documentation site running locally and make your first customization.
-
-### Step 1: Set up your local environment
-
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+This guide walks you through creating a complete UBL 2.1 invoice with parties, line items, taxes, and monetary totals. By the end, you'll have a working example that generates valid XML output.
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  This example demonstrates basic invoice creation. For DIAN-specific features (Colombia), see the advanced guides.
 </Note>
+
+## Complete Example
+
+Here's a full working example that creates a basic invoice:
+
+```typescript invoice-example.ts
+import { Invoice } from 'ubl-builder';
+
+// Create a new invoice with required configuration
+const invoice = new Invoice('INV-123456789', {
+  timestamp: Date.now(),
+  enviroment: '2', // '1' = production, '2' = testing
+  issuer: {
+    resolutionNumber: '18760000001',
+    technicalKey: 'tech-key-12345',
+    prefix: 'SETP',
+    startRange: '990000000',
+    endRange: '995000000',
+    startDate: '2019-01-19',
+    endDate: '2030-01-19'
+  },
+  software: {
+    id: 'software-id-12345',
+    pin: 'software-pin-12345',
+    providerNit: '900123456'
+  }
+});
+
+// Set default XML namespaces
+invoice.setDefaultProperties();
+
+// Set basic invoice information
+invoice
+  .setUBLVersionID('UBL 2.1')
+  .setProfileID('DIAN 2.1')
+  .setID('INV-123456789')
+  .setIssueDate('2026-03-06')
+  .setIssueTime('10:30:00-05:00')
+  .setInvoiceTypeCode('01') // 01 = Invoice
+  .setDocumentCurrencyCode('USD')
+  .addNote('Thank you for your business');
+
+console.log(invoice.getXml(true));
+```
+
+## Step-by-Step Breakdown
+
+<Steps>
+  <Step title="Import the Invoice class">
+    Start by importing the main `Invoice` class from the library:
+    
+    ```typescript
+    import { Invoice } from 'ubl-builder';
+    ```
+  </Step>
+  
+  <Step title="Create an Invoice instance">
+    Initialize a new invoice with the invoice ID and configuration options:
+    
+    ```typescript
+    const invoice = new Invoice('INV-123456789', {
+      timestamp: Date.now(),
+      enviroment: '2', // Testing environment
+      issuer: {
+        resolutionNumber: '18760000001',
+        technicalKey: 'tech-key-12345',
+        prefix: 'SETP',
+        startRange: '990000000',
+        endRange: '995000000',
+        startDate: '2019-01-19',
+        endDate: '2030-01-19'
+      },
+      software: {
+        id: 'software-id-12345',
+        pin: 'software-pin-12345',
+        providerNit: '900123456'
+      }
+    });
+    ```
+    
+    <Info>
+      The first parameter is the invoice ID. The second parameter contains configuration for DIAN extensions (required for Colombian e-invoicing).
+    </Info>
+  </Step>
+  
+  <Step title="Set XML namespaces">
+    Add standard UBL 2.1 XML namespace declarations:
+    
+    ```typescript
+    invoice.setDefaultProperties();
+    ```
+    
+    This adds all required xmlns attributes like `xmlns:cac`, `xmlns:cbc`, `xmlns:ext`, etc.
+  </Step>
+  
+  <Step title="Configure basic fields">
+    Use the fluent API to set invoice properties:
+    
+    ```typescript
+    invoice
+      .setUBLVersionID('UBL 2.1')
+      .setProfileID('DIAN 2.1')
+      .setIssueDate('2026-03-06')
+      .setIssueTime('10:30:00-05:00')
+      .setInvoiceTypeCode('01')
+      .setDocumentCurrencyCode('USD');
+    ```
+  </Step>
+  
+  <Step title="Generate XML output">
+    Call `getXml()` to generate the final XML document:
+    
+    ```typescript
+    const xml = invoice.getXml(true); // true = pretty print
+    console.log(xml);
+    ```
+  </Step>
+</Steps>
+
+## Expected XML Output
+
+The code above generates XML similar to:
+
+```xml output.xml
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Invoice
+    xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+    xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+    <cbc:UBLVersionID>UBL 2.1</cbc:UBLVersionID>
+    <cbc:ProfileID>DIAN 2.1</cbc:ProfileID>
+    <cbc:ID>INV-123456789</cbc:ID>
+    <cbc:IssueDate>2026-03-06</cbc:IssueDate>
+    <cbc:IssueTime>10:30:00-05:00</cbc:IssueTime>
+    <cbc:InvoiceTypeCode>01</cbc:InvoiceTypeCode>
+    <cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>
+    <cbc:Note>Thank you for your business</cbc:Note>
+</Invoice>
+```
+
+## Adding Parties
+
+Invoices require supplier and customer information:
+
+```typescript
+import { 
+  AccountingSupplierParty,
+  AccountingCustomerParty,
+  Party,
+  PartyTaxScheme,
+  PartyLegalEntity,
+  PostalAddress
+} from 'ubl-builder';
+
+// Add supplier party
+const supplier = new AccountingSupplierParty({});
+const supplierParty = new Party({});
+
+supplierParty.addPartyTaxScheme(new PartyTaxScheme({
+  companyID: '900123456',
+  taxScheme: {
+    id: '01',
+    name: 'IVA'
+  }
+}));
+
+supplierParty.addPartyLegalEntity(new PartyLegalEntity({
+  registrationName: 'Acme Corporation'
+}));
+
+supplier.setParty(supplierParty);
+invoice.setAccountingSupplierParty(supplier);
+
+// Add customer party (similar structure)
+const customer = new AccountingCustomerParty({});
+// ... configure customer ...
+invoice.setAccountingCustomerParty(customer);
+```
+
+<Tip>
+  The party structure in UBL is hierarchical: `AccountingSupplierParty` contains a `Party`, which contains `PartyTaxScheme`, `PartyLegalEntity`, and other components.
+</Tip>
+
+## Adding Invoice Lines
+
+Add line items to represent products or services:
+
+```typescript
+import { InvoiceLine } from 'ubl-builder';
+
+// Add invoice line 1
+invoice.addInvoiceLine({
+  id: '1',
+  invoicedQuantity: {
+    content: '10',
+    attributes: { unitCode: 'EA' } // Each
+  },
+  lineExtensionAmount: {
+    content: '1000.00',
+    attributes: { currencyID: 'USD' }
+  },
+  item: {
+    description: ['Premium Widget'],
+    name: 'Widget Pro'
+  },
+  price: {
+    priceAmount: {
+      content: '100.00',
+      attributes: { currencyID: 'USD' }
+    }
+  }
+});
+
+// Add more lines as needed
+invoice.addInvoiceLine({ /* ... */ });
+```
+
+## Adding Tax Totals
+
+Specify tax calculations:
+
+```typescript
+import { TaxTotal, TaxSubtotal, TaxCategory, TaxScheme } from 'ubl-builder';
+
+const taxTotal = new TaxTotal({
+  taxAmount: {
+    content: '190.00',
+    attributes: { currencyID: 'USD' }
+  }
+});
+
+taxTotal.addTaxSubtotal(new TaxSubtotal({
+  taxableAmount: {
+    content: '1000.00',
+    attributes: { currencyID: 'USD' }
+  },
+  taxAmount: {
+    content: '190.00',
+    attributes: { currencyID: 'USD' }
+  },
+  taxCategory: new TaxCategory({
+    percent: '19.00',
+    taxScheme: new TaxScheme({
+      id: '01',
+      name: 'IVA'
+    })
+  })
+}));
+
+invoice.addTaxTotal(taxTotal);
+```
+
+## Setting Monetary Totals
+
+Define the final amounts:
+
+```typescript
+import { LegalMonetaryTotal } from 'ubl-builder';
+
+invoice.setLegalMonetaryTotal({
+  lineExtensionAmount: {
+    content: '1000.00',
+    attributes: { currencyID: 'USD' }
+  },
+  taxExclusiveAmount: {
+    content: '1000.00',
+    attributes: { currencyID: 'USD' }
+  },
+  taxInclusiveAmount: {
+    content: '1190.00',
+    attributes: { currencyID: 'USD' }
+  },
+  payableAmount: {
+    content: '1190.00',
+    attributes: { currencyID: 'USD' }
+  }
+});
+```
+
+## Finalizing the Invoice
+
+For DIAN-compliant invoices, call `finalizeDocument()` to:
+- Calculate CUFE (Unique Invoice Code) using SHA-384
+- Generate QR code for verification
+- Set line count
+- Assign IDs to invoice lines
+
+```typescript
+invoice.finalizeDocument();
+const finalXml = invoice.getXml(true);
+```
+
+<Warning>
+  `finalizeDocument()` requires complete invoice data including parties, lines, taxes, and monetary totals. Call it only after all data is added.
+</Warning>
+
+## Output Options
+
+The `getXml()` method accepts two parameters:
+
+```typescript
+invoice.getXml(
+  pretty,    // boolean: true = formatted, false = compact
+  headless   // boolean: true = no XML declaration, false = include <?xml...?>
+);
+```
+
+**Examples:**
+
+```typescript
+// Pretty-printed with XML declaration (default)
+const xml1 = invoice.getXml(true, false);
+
+// Compact without XML declaration
+const xml2 = invoice.getXml(false, true);
+
+// Default (not pretty, with declaration)
+const xml3 = invoice.getXml();
+```
+
+## Common Invoice Type Codes
+
+| Code | Description |
+|------|-------------|
+| `01` | Invoice |
+| `02` | Debit Note |
+| `03` | Contingency Invoice |
+| `91` | Credit Note |
+
+Set using:
+
+```typescript
+invoice.setInvoiceTypeCode('01');
+```
+
+## Environment Configuration
+
+| Value | Environment |
+|-------|-------------|
+| `'1'` | Production |
+| `'2'` | Testing/Staging |
+
+```typescript
+const invoice = new Invoice('INV-001', {
+  enviroment: '2', // Testing
+  // ...
+});
+```
+
+<Tip>
+  Always test invoices in environment `'2'` before switching to production `'1'`.
+</Tip>
+
+## Full Working Example
+
+For a complete, runnable example, check out the [online demo](https://ubl-builder-react-demo.stackblitz.io/) or view the test files in the repository:
+
+- `src/__tests__/invoice.test.ts` - Basic invoice tests
+- `src/__tests__/udtTypes/` - Data type examples
+
+## Validation
+
+The library includes constructor validation:
+
+```typescript
+// Throws error: invoice ID is required
+const invalid = new Invoice('', {});
+
+// Throws error: options object is required
+const invalid2 = new Invoice('INV-001', null);
+
+// Throws error: environment value not allowed
+const invalid3 = new Invoice('INV-001', {
+  enviroment: '3' // Must be '1' or '2'
+});
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="API Reference" icon="book" href="/api/invoice">
+    Explore all Invoice methods and parameters
+  </Card>
+  <Card title="DIAN Extensions" icon="rocket" href="/guides/extensions-dian">
+    Learn about CUFE generation, QR codes, and extensions
+  </Card>
+  <Card title="Common Aggregate Components" icon="cubes" href="/api/components/party">
+    Deep dive into Party, TaxTotal, and other CACs
+  </Card>
+  <Card title="Examples" icon="code" href="/examples/basic-invoice">
+    See more real-world invoice examples
+  </Card>
+</CardGroup>

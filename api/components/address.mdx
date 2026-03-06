@@ -1,0 +1,255 @@
+---
+title: "Address"
+description: "Classes to define common information related to addresses in UBL documents."
+---
+
+## Overview
+
+The UBL Builder library provides two main address classes:
+
+- **Address** - A comprehensive address class with detailed location information
+- **PostalAddress** - A simplified postal address class focused on mailing addresses
+
+Both classes are used throughout UBL documents to represent physical locations for parties, deliveries, and other purposes.
+
+## Address Class
+
+### Import
+
+```typescript
+import { Address } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+### Constructor Parameters
+
+<ParamField path="id" type="string | UdtIdentifier">
+  An identifier for this address within an agreed scheme of address identifiers
+</ParamField>
+
+<ParamField path="cityName" type="string | UdtName">
+  The name of a city, town, or village
+</ParamField>
+
+<ParamField path="countrySubentity" type="string | UdtText">
+  The political or administrative division of a country in which this address is located, such as the name of its county, province, or state
+</ParamField>
+
+<ParamField path="countrySubentityCode" type="string | UdtCode">
+  The political or administrative division of a country expressed as a code
+</ParamField>
+
+<ParamField path="addressLines" type="AddressLine[]">
+  An array of unstructured address lines
+</ParamField>
+
+<ParamField path="country" type="Country">
+  The country in which this address is situated
+</ParamField>
+
+### Methods
+
+#### addAddressLine()
+
+Adds an address line to the address.
+
+```typescript
+addAddressLine(value: string | AddressLine): void
+```
+
+#### setCountry()
+
+Sets the country for the address.
+
+```typescript
+setCountry(value: string | Country): void
+```
+
+#### setId()
+
+Sets an identifier for the address.
+
+```typescript
+setId(value: string | UdtIdentifier, attributes: UdtIdentifierAttributes): void
+```
+
+### Example
+
+```typescript
+import { Address, Country } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const address = new Address({
+  cityName: 'San Francisco',
+  countrySubentity: 'California',
+  addressLines: []
+});
+
+address.addAddressLine('100 Market Street');
+address.addAddressLine('Suite 300');
+address.setCountry('United States');
+```
+
+## PostalAddress Class
+
+### Import
+
+```typescript
+import { PostalAddress } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+```
+
+### Constructor Parameters
+
+<ParamField path="streetName" type="string | UdtText" required>
+  The main address line in an address (e.g., "Main Street 1")
+</ParamField>
+
+<ParamField path="cityName" type="string | UdtText" required>
+  The common name of the city, town or village where the address is located
+</ParamField>
+
+<ParamField path="postalZone" type="string | UdtText" required>
+  The identifier for an addressable group of properties according to the relevant postal service (e.g., ZIP code, Post Code)
+</ParamField>
+
+<ParamField path="AdditionalStreetName" type="string | UdtText">
+  An additional address line that can be used to give further details supplementing the main line (e.g., "Po Box 351")
+</ParamField>
+
+<ParamField path="countrySubentity" type="string | UdtText">
+  The subdivision of a country (e.g., "Region A")
+</ParamField>
+
+<ParamField path="addressLine" type="string | UdtText">
+  Additional unstructured address line
+</ParamField>
+
+<ParamField path="country" type="Country">
+  The country in which this address is situated
+</ParamField>
+
+## Usage Examples
+
+<CodeGroup>
+
+```typescript PostalAddress - Basic
+import { PostalAddress } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const postalAddress = new PostalAddress({
+  streetName: '123 Main Street',
+  cityName: 'New York',
+  postalZone: '10001'
+});
+```
+
+```typescript PostalAddress - Complete
+import { PostalAddress, Country } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const postalAddress = new PostalAddress({
+  streetName: '456 Oak Avenue',
+  AdditionalStreetName: 'Building B',
+  cityName: 'Los Angeles',
+  postalZone: '90001',
+  countrySubentity: 'California',
+  country: new Country({ 
+    identificationCode: 'US',
+    name: 'United States' 
+  })
+});
+```
+
+```typescript Address - Detailed
+import { Address, Country, AddressLine } from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const detailedAddress = new Address({
+  cityName: 'Chicago',
+  countrySubentity: 'Illinois',
+  countrySubentityCode: 'IL',
+  addressLines: []
+});
+
+detailedAddress.addAddressLine('789 North Michigan Avenue');
+detailedAddress.addAddressLine('Floor 15');
+detailedAddress.addAddressLine('Suite 1500');
+detailedAddress.setCountry(new Country({
+  identificationCode: 'US',
+  name: 'United States'
+}));
+```
+
+```typescript In Party Context
+import { 
+  Party, 
+  PostalAddress, 
+  Country 
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const supplierAddress = new PostalAddress({
+  streetName: '100 Business Parkway',
+  AdditionalStreetName: 'Suite 200',
+  cityName: 'Seattle',
+  postalZone: '98101',
+  countrySubentity: 'Washington',
+  country: new Country({ 
+    identificationCode: 'US',
+    name: 'United States' 
+  })
+});
+
+const supplier = new Party({
+  EndpointID: '800123456',
+  postalAddress: supplierAddress,
+  partyTaxSchemes: [],
+  partyLegalEntities: []
+});
+```
+
+```typescript In Delivery Context
+import { 
+  Delivery, 
+  PostalAddress 
+} from 'ubl-builder/lib/ubl21/CommonAggregateComponents';
+
+const deliveryAddress = new PostalAddress({
+  streetName: '500 Warehouse Road',
+  cityName: 'Houston',
+  postalZone: '77001',
+  countrySubentity: 'Texas'
+});
+
+const delivery = new Delivery({
+  id: 'DEL-001',
+  quantity: '1',
+  actualDeliveryDate: '2024-03-10',
+  deliveryAddress: deliveryAddress
+  // ... other delivery parameters
+});
+```
+
+</CodeGroup>
+
+<Note>
+  The **PostalAddress** class is more commonly used in invoices and is specifically designed for standard postal addresses. The **Address** class provides more flexibility with additional fields for complex addressing scenarios.
+</Note>
+
+## Exported Aliases
+
+Both classes are exported under multiple semantic aliases:
+
+### Address Aliases
+- `RegistrationAddress`
+- `JurisdictionRegionAddress`
+- `DeliveryAddress`
+- `DespatchAddress`
+
+These aliases all reference the same `Address` class but provide semantic meaning based on their usage context.
+
+## Related Components
+
+- [Party](/api/components/party) - Uses addresses for party locations
+- [Delivery](/api/components/delivery) - Uses addresses for delivery locations
+- Country - Represents country information
+- AddressLine - Represents individual address lines
+
+## UBL Schema Reference
+
+- [Address Type](http://www.datypic.com/sc/ubl21/e-cac_Address.html)
+- [PostalAddress Type](http://www.datypic.com/sc/ubl21/e-cac_PostalAddress.html)

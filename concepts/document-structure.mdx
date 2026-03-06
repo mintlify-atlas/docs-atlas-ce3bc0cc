@@ -1,0 +1,414 @@
+---
+title: 'Document Structure'
+description: 'Understanding how UBL documents are organized in the ubl-builder library'
+---
+
+## Architecture Overview
+
+The ubl-builder library mirrors the UBL 2.1 schema structure through TypeScript classes organized into three main layers:
+
+```mermaid
+graph TD
+    A[Schema Documents] --> B[Common Aggregate Components]
+    B --> C[Unqualified Data Types]
+    C --> D[Core Component Types]
+    C --> E[XSD Base Types]
+```
+
+## Layer 1: Schema Documents
+
+The top-level document classes represent complete UBL documents.
+
+### Invoice Class
+
+The primary document type in this library:
+
+```typescript
+import { Invoice } from 'ubl-builder';
+
+const invoice = new Invoice('SETP990000001', {
+  timestamp: Date.now(),
+  enviroment: '2',
+  issuer: { /* ... */ },
+  software: { /* ... */ },
+});
+```
+
+**Location:** `src/ubl21/schemaDocuments/Invoice.ts`
+
+<Accordion title="Key Invoice Methods">
+  The Invoice class provides over 50 setter methods corresponding to UBL elements:
+  
+  - `setUBLVersionID()` - UBL schema version (e.g., "UBL 2.1")
+  - `setID()` - Invoice number
+  - `setIssueDate()` - Issue date in YYYY-MM-DD format
+  - `setIssueTime()` - Issue time with timezone
+  - `setDocumentCurrencyCode()` - Currency code (e.g., "COP", "USD")
+  - `setAccountingSupplierParty()` - Supplier/seller information
+  - `setAccountingCustomerParty()` - Customer/buyer information
+  - `addInvoiceLine()` - Add line items
+  - `addTaxTotal()` - Add tax calculations
+  - `setLegalMonetaryTotal()` - Set monetary totals
+  
+  All methods return `this` for fluent chaining.
+</Accordion>
+
+### Internal Data Management
+
+The Invoice class stores data in an internal `children` object:
+
+```typescript
+// From Invoice.ts:134
+private children: IGenericKeyValue<any> = {};
+
+setID(value: string | UdtIdentifier, attributes = {}): Invoice {
+  this.children.id = value instanceof UdtIdentifier 
+    ? value 
+    : new UdtIdentifier(value, attributes);
+  return this;
+}
+```
+
+This ensures type safety and proper XML serialization.
+
+<Tip>
+The `children` object maintains the correct UBL element order automatically using the `INVOICE_CHILDREN_MAP` configuration.
+</Tip>
+
+## Layer 2: Common Aggregate Components
+
+Aggregate components are reusable complex structures that group related elements.
+
+### Party Component
+
+Represents an organization or individual:
+
+```typescript
+import { Party, PartyTaxScheme, PartyLegalEntity } from 'ubl-builder';
+
+const party = new Party({
+  partyTaxSchemes: [],
+  partyLegalEntities: [],
+  postalAddress: postalAddress,
+});
+
+party.addPartyTaxScheme(new PartyTaxScheme({
+  registrationName: 'ACME Corporation',
+  companyID: '900123456',
+  taxScheme: taxScheme,
+}));
+
+party.addPartyLegalEntity(new PartyLegalEntity({
+  registrationName: 'ACME Corporation S.A.S.',
+  companyID: '900123456',
+}));
+```
+
+**Location:** `src/ubl21/CommonAggregateComponents/PartyTypeGroup.ts`
+
+### TaxTotal Component
+
+Handles tax calculations:
+
+```typescript
+import { TaxTotal, TaxSubtotal, TaxCategory, TaxScheme } from 'ubl-builder';
+
+const taxTotal = new TaxTotal({
+  taxAmount: { content: '190.00', attributes: { currencyID: 'COP' } },
+  taxSubtotals: [
+    new TaxSubtotal({
+      taxableAmount: { content: '1000.00', attributes: { currencyID: 'COP' } },
+      taxAmount: { content: '190.00', attributes: { currencyID: 'COP' } },
+      taxCategory: new TaxCategory({
+        percent: '19.00',
+        taxScheme: new TaxScheme({ id: '01', name: 'IVA' }),
+      }),
+    }),
+  ],
+});
+
+invoice.addTaxTotal(taxTotal);
+```
+
+**Location:** `src/ubl21/CommonAggregateComponents/TaxTotalTypeGroup.ts`
+
+### GenericAggregateComponent Base Class
+
+Most aggregate components extend `GenericAggregateComponent`:
+
+```typescript
+// From GenericAggregateComponent.ts:18
+export default class GenericAggregateComponent {
+  private paramsMap: IGenericKeyValue<ParamsMapValues> = {};
+  protected attributes: IGenericKeyValue<any> = {};
+  
+  constructor(content: any, paramsMap: IGenericKeyValue<ParamsMapValues>) {
+    this.paramsMap = paramsMap;
+    this.assignContent(content);
+  }
+  
+  parseToJson() {
+    // Converts attributes to JSON preserving UBL element order
+  }
+}
+```
+
+**Key features:**
+- **Parameter mapping:** Validates allowed attributes and their cardinality
+- **Order preservation:** Ensures elements appear in correct UBL sequence
+- **Type conversion:** Automatically instantiates typed objects from raw values
+
+<Note>
+The `paramsMap` defines element metadata:
+```typescript
+const ParamsMap = {
+  taxAmount: { 
+    order: 1, 
+    attributeName: 'cbc:TaxAmount', 
+    min: 1, 
+    max: 1, 
+    classRef: UdtAmount 
+  },
+  // ...
+};
+```
+</Note>
+
+## Layer 3: Unqualified Data Types (UDT)
+
+UBL's strongly-typed primitive values.
+
+### Core UDT Types
+
+<CardGroup cols={2}>
+  <Card title="UdtAmount" icon="dollar-sign">
+    Monetary values with currency
+    
+    ```typescript
+    new UdtAmount('1000.00', { currencyID: 'COP' })
+    ```
+  </Card>
+  
+  <Card title="UdtIdentifier" icon="fingerprint">
+    Unique identifiers with schemes
+    
+    ```typescript
+    new UdtIdentifier('900123456', { 
+      schemeName: '31' // NIT
+    })
+    ```
+  </Card>
+  
+  <Card title="UdtCode" icon="code">
+    Coded values from codelists
+    
+    ```typescript
+    new UdtCode('01', { 
+      listName: 'Tax Category' 
+    })
+    ```
+  </Card>
+  
+  <Card title="UdtText" icon="font">
+    Text with language attributes
+    
+    ```typescript
+    new UdtText('Invoice', { 
+      languageID: 'es' 
+    })
+    ```
+  </Card>
+</CardGroup>
+
+### Type Hierarchy
+
+UDT types inherit from Core Component Types (CCT), which inherit from XSD base types:
+
+```typescript
+// UdtAmount.ts:20
+export class UdtAmount extends CctAmountType {
+  constructor(content: string, attributes?: UdtAmountAttributes) {
+    super(content, attributes);
+  }
+}
+
+// CctAmount.ts:14
+export class CctAmountType extends XsdDecimal {
+  constructor(content: string, attributes?: AllowedAttributes) {
+    super(content, attributes);
+  }
+}
+
+// XsdDecimal extends XsdAnySimpleType
+```
+
+### XSD Base Types
+
+The foundation layer implements XML Schema primitive types:
+
+```typescript
+// XsdAnySimpleType.ts:4
+export default class XsdAnySimpleType implements IXsdAnySimpleType {
+  content: string | number | boolean;
+  attributes: IDictionary<string> = {};
+  
+  parseToJson(): any {
+    return { '#text': this.content };
+  }
+}
+```
+
+**Available XSD types:**
+- `XsdString` - Text values
+- `XsdDecimal` - Numeric values
+- `XsdDate` - Date values (YYYY-MM-DD)
+- `XsdTime` - Time values with timezone
+- `XsdBoolean` - True/false values
+- `XsdBase64Binary` - Binary data
+- `XsdAnyURI` - URI references
+
+<Warning>
+Always use the appropriate UDT wrapper instead of raw strings or numbers. This ensures proper XML serialization and attribute handling.
+
+```typescript
+// ❌ Wrong
+invoice.setID('INV-001');
+
+// ✅ Correct  
+invoice.setID(new UdtIdentifier('INV-001'));
+
+// ✅ Also correct - library handles conversion
+invoice.setID('INV-001'); // Converted internally to UdtIdentifier
+```
+</Warning>
+
+## Data Flow Example
+
+Here's how data flows through the layers:
+
+<Steps>
+  <Step title="Create Invoice">
+    ```typescript
+    const invoice = new Invoice('INV-001', options);
+    ```
+  </Step>
+  
+  <Step title="Add Aggregate Components">
+    ```typescript
+    invoice.addTaxTotal(new TaxTotal({
+      taxAmount: new UdtAmount('190.00', { currencyID: 'COP' }),
+      taxSubtotals: [/* ... */],
+    }));
+    ```
+  </Step>
+  
+  <Step title="Components Store UDT Types">
+    ```typescript
+    // TaxTotal internally stores:
+    this.attributes.taxAmount = new UdtAmount('190.00', ...);
+    ```
+  </Step>
+  
+  <Step title="Serialize to JSON">
+    ```typescript
+    // GenericAggregateComponent.parseToJson()
+    {
+      'cbc:TaxAmount': {
+        '#text': '190.00',
+        '@currencyID': 'COP'
+      }
+    }
+    ```
+  </Step>
+  
+  <Step title="Generate XML">
+    ```xml
+    <cbc:TaxAmount currencyID="COP">190.00</cbc:TaxAmount>
+    ```
+  </Step>
+</Steps>
+
+## Extension Components
+
+UBL extensions allow country-specific customizations:
+
+```typescript
+import { UBLExtensions, DianExtensions } from 'ubl-builder';
+
+// DIAN-specific extensions for Colombia
+const extensions = new UBLExtensions();
+extensions.addUBLExtension(new UBLExtensionType({
+  extensionContent: new DianExtensions({
+    invoiceControl: invoiceControl,
+    softwareProvider: softwareProvider,
+    // ...
+  }),
+}));
+
+invoice.setUBLExtensions(extensions);
+```
+
+**Location:** `src/ubl21/extensionComponents/`
+
+<Info>
+The library automatically handles DIAN extensions when you provide `issuer` and `software` options to the Invoice constructor.
+</Info>
+
+## Common Patterns
+
+### Builder Pattern
+
+All setters return `this` for method chaining:
+
+```typescript
+invoice
+  .setUBLVersionID('UBL 2.1')
+  .setID('INV-001')
+  .setIssueDate('2026-03-06')
+  .setDocumentCurrencyCode('COP')
+  .setAccountingSupplierParty(supplier)
+  .setAccountingCustomerParty(customer);
+```
+
+### Array Management
+
+Components with multiple occurrences use `add` methods:
+
+```typescript
+// Add multiple invoice lines
+invoice.addInvoiceLine(line1);
+invoice.addInvoiceLine(line2);
+invoice.addInvoiceLine(line3);
+
+// Add multiple tax totals (e.g., VAT + withholding)
+invoice.addTaxTotal(vatTotal);
+invoice.addTaxTotal(withholdingTotal);
+```
+
+### Parameter Flexibility
+
+Most methods accept either raw values or typed objects:
+
+```typescript
+// Using raw values
+invoice.setID('INV-001');
+
+// Using typed object
+invoice.setID(new UdtIdentifier('INV-001', {
+  schemeName: 'Invoice Number',
+}));
+
+// Both are equivalent - library handles conversion
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="XML Generation" icon="file-code" href="/concepts/xml-generation">
+    Learn how objects are serialized to valid UBL XML
+  </Card>
+  
+  <Card title="API Reference" icon="book" href="/api/invoice">
+    Explore all available classes and methods
+  </Card>
+</CardGroup>

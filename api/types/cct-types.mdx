@@ -1,0 +1,860 @@
+---
+title: 'CCT Types'
+description: 'Core Component Types for UBL 2.1 documents'
+icon: 'layer-group'
+---
+
+## Overview
+
+Core Component Types (CCT) are the foundational building blocks of the UBL 2.1 type system. They extend XML Schema simple types and provide the base implementation for Unqualified Data Types (UDT). All CCT types are in the namespace `urn:un:unece:uncefact:data:specification:CoreComponentTypeSchemaModule:2`.
+
+### Type Hierarchy
+
+```
+XML Schema Simple Types
+    ↓
+XSD Wrapper Types (XsdString, XsdDecimal, XsdDate, XsdBoolean, XsdNormalizedString)
+    ↓
+CCT Types (CctTextType, CctAmountType, CctCodeType, CctIdentifierType, etc.)
+    ↓
+UDT Types (UdtText, UdtAmount, UdtCode, UdtIdentifier, etc.)
+```
+
+CCT types serve as the intermediate layer between primitive XSD types and application-level UDT types. They provide common attribute handling and validation logic.
+
+---
+
+## CctAmountType
+
+A number of monetary units specified in a currency where the unit of the currency is explicit or implied.
+
+<ParamField path="content" type="string" required>
+  The monetary amount as a decimal string
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes for the amount
+
+  <ParamField path="currencyID" type="string">
+    The currency of the amount (ISO 4217 code)
+  </ParamField>
+
+  <ParamField path="currencyCodeListVersionID" type="string">
+    The version ID of the UN/ECE Rec9 code list
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="parseToJson" type="() => any">
+  Converts the amount to JSON format with `#text` for content and `@attribute` for attributes
+</ParamField>
+
+<ParamField path="setCurrencyID" type="(value: string) => void">
+  Sets the currency identifier
+</ParamField>
+
+<ParamField path="setCurrencyCodeListVersionID" type="(value: string) => void">
+  Sets the currency code list version identifier
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript Basic Usage
+import { CctAmountType } from 'ubl-builder';
+
+const amount = new CctAmountType('1500.00', {
+  currencyID: 'USD'
+});
+```
+
+```typescript With Setters
+import { CctAmountType } from 'ubl-builder';
+
+const amount = new CctAmountType('2500.50');
+amount.setCurrencyID('EUR');
+amount.setCurrencyCodeListVersionID('2001');
+```
+
+```typescript JSON Output
+import { CctAmountType } from 'ubl-builder';
+
+const amount = new CctAmountType('1000.00', { currencyID: 'USD' });
+const json = amount.parseToJson();
+// Result: { "#text": "1000.00", "@currencyID": "USD" }
+```
+</CodeGroup>
+
+**Extends:** `XsdDecimal`
+
+**Reference:** [Datypic CCT AmountType](http://www.datypic.com/sc/ubl21/t-cct_AmountType.html)
+
+---
+
+## CctBinaryObjectType
+
+A set of finite-length sequences of binary octets.
+
+<ParamField path="content" type="string" required>
+  The binary content (typically base64 encoded)
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes for the binary object
+
+  <ParamField path="format" type="string">
+    The format of the binary content (e.g., "PDF", "PNG")
+  </ParamField>
+
+  <ParamField path="mimeCode" type="string" required>
+    The MIME type of the binary object (e.g., "application/pdf", "image/png")
+  </ParamField>
+
+  <ParamField path="encodingCode" type="string">
+    The decoding algorithm (e.g., "base64")
+  </ParamField>
+
+  <ParamField path="characterSetCode" type="string">
+    The character set if MIME type is text
+  </ParamField>
+
+  <ParamField path="uri" type="string">
+    URI where the binary object is located
+  </ParamField>
+
+  <ParamField path="filename" type="string">
+    The filename of the binary object
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setFormat" type="(value: string) => void">
+  Sets the format attribute
+</ParamField>
+
+<ParamField path="setMimecode" type="(value: string) => void">
+  Sets the MIME code
+</ParamField>
+
+<ParamField path="setEncodingCode" type="(value: string) => void">
+  Sets the encoding code
+</ParamField>
+
+<ParamField path="setCharacterSetCode" type="(value: string) => void">
+  Sets the character set code
+</ParamField>
+
+<ParamField path="setUri" type="(value: string) => void">
+  Sets the URI attribute
+</ParamField>
+
+<ParamField path="setFileName" type="(value: string) => void">
+  Sets the filename attribute
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript PDF Document
+import { CctBinaryObjectType } from 'ubl-builder';
+
+const pdf = new CctBinaryObjectType('JVBERi0xLjQKJe...', {
+  mimeCode: 'application/pdf',
+  encodingCode: 'base64',
+  filename: 'document.pdf',
+  format: 'PDF'
+});
+```
+
+```typescript With Method Chaining
+import { CctBinaryObjectType } from 'ubl-builder';
+
+const image = new CctBinaryObjectType('iVBORw0KGgo...');
+image.setMimecode('image/png');
+image.setEncodingCode('base64');
+image.setFileName('logo.png');
+image.setFormat('PNG');
+```
+</CodeGroup>
+
+**Extends:** `XsdNormalizedString`
+
+**CCTS Properties:**
+- Unique ID: UNDT000002
+- Category Code: CCT
+- Representation Term: Binary Object
+- Primitive Type: binary
+
+**Reference:** [Datypic CCT BinaryObjectType](http://www.datypic.com/sc/ubl21/t-cct_BinaryObjectType.html)
+
+---
+
+## CctCodeType
+
+A character string to identify and distinguish uniquely one instance of an object in an identification scheme from all other objects in the same scheme.
+
+<ParamField path="content" type="string" required>
+  The code value
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes for the code
+
+  <ParamField path="listID" type="string">
+    The identification of a list of codes
+  </ParamField>
+
+  <ParamField path="listAgencyID" type="string">
+    The agency that maintains the list of codes
+  </ParamField>
+
+  <ParamField path="listAgencyName" type="string">
+    The name of the agency
+  </ParamField>
+
+  <ParamField path="listName" type="string">
+    The name of the code list
+  </ParamField>
+
+  <ParamField path="listVersionID" type="string">
+    The version of the code list
+  </ParamField>
+
+  <ParamField path="name" type="string">
+    The textual equivalent of the code content
+  </ParamField>
+
+  <ParamField path="languageID" type="string">
+    The language identifier
+  </ParamField>
+
+  <ParamField path="listURI" type="string">
+    URI where the code list is located
+  </ParamField>
+
+  <ParamField path="listSchemeURI" type="string">
+    URI where the code list scheme is located
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setListID" type="(value: string) => void">
+  Sets the list identifier
+</ParamField>
+
+<ParamField path="setListAgencyID" type="(value: string) => void">
+  Sets the list agency identifier
+</ParamField>
+
+<ParamField path="setListAgencyName" type="(value: string) => void">
+  Sets the list agency name
+</ParamField>
+
+<ParamField path="setListName" type="(value: string) => void">
+  Sets the list name
+</ParamField>
+
+<ParamField path="setlistVersionID" type="(value: string) => void">
+  Sets the list version identifier
+</ParamField>
+
+<ParamField path="setName" type="(value: string) => void">
+  Sets the textual name/description
+</ParamField>
+
+<ParamField path="setLanguageID" type="(value: string) => void">
+  Sets the language identifier
+</ParamField>
+
+<ParamField path="setListUri" type="(value: string) => void">
+  Sets the list URI
+</ParamField>
+
+<ParamField path="setListSchemeURI" type="(value: string) => void">
+  Sets the list scheme URI
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript Currency Code
+import { CctCodeType } from 'ubl-builder';
+
+const code = new CctCodeType('USD', {
+  listID: 'ISO4217',
+  listAgencyID: 'ISO',
+  name: 'US Dollar'
+});
+```
+
+```typescript Country Code
+import { CctCodeType } from 'ubl-builder';
+
+const countryCode = new CctCodeType('US');
+countryCode.setListID('ISO3166-1');
+countryCode.setListAgencyID('ISO');
+countryCode.setName('United States');
+```
+</CodeGroup>
+
+**Extends:** `XsdNormalizedString`
+
+---
+
+## CctIdentifierType
+
+A character string to identify and distinguish uniquely one instance of an object in an identification scheme from all other objects in the same scheme.
+
+<ParamField path="content" type="string" required>
+  The identifier value
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes for the identifier
+
+  <ParamField path="schemeID" type="string">
+    The identification scheme (e.g., "GLN", "DUNS")
+  </ParamField>
+
+  <ParamField path="schemeName" type="string">
+    The name of the identification scheme
+  </ParamField>
+
+  <ParamField path="schemeAgencyID" type="string">
+    The agency maintaining the scheme
+  </ParamField>
+
+  <ParamField path="schemeAgencyName" type="string">
+    The name of the agency
+  </ParamField>
+
+  <ParamField path="schemeVersionID" type="string">
+    The version of the scheme
+  </ParamField>
+
+  <ParamField path="schemeDataURI" type="string">
+    URI where the scheme data is located
+  </ParamField>
+
+  <ParamField path="schemeURI" type="string">
+    URI where the scheme is located
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setSchemeID" type="(scheme: string) => void">
+  Sets the scheme identifier
+</ParamField>
+
+<ParamField path="setSchemeName" type="(schemeName: string) => void">
+  Sets the scheme name
+</ParamField>
+
+<ParamField path="setSchemeAgencyID" type="(value: string) => void">
+  Sets the scheme agency identifier
+</ParamField>
+
+<ParamField path="setSchemeAgencyName" type="(value: string) => void">
+  Sets the scheme agency name
+</ParamField>
+
+<ParamField path="setSchemeVersionID" type="(value: string) => void">
+  Sets the scheme version identifier
+</ParamField>
+
+<ParamField path="setSchemeDataURI" type="(value: string) => void">
+  Sets the scheme data URI
+</ParamField>
+
+<ParamField path="setSchemeURI" type="(value: string) => void">
+  Sets the scheme URI
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript GLN Identifier
+import { CctIdentifierType } from 'ubl-builder';
+
+const gln = new CctIdentifierType('1234567890123', {
+  schemeID: 'GLN',
+  schemeName: 'Global Location Number',
+  schemeAgencyID: 'GS1'
+});
+```
+
+```typescript Using Setters
+import { CctIdentifierType } from 'ubl-builder';
+
+const id = new CctIdentifierType('ABC-123');
+id.setSchemeID('INTERNAL');
+id.setSchemeName('Company Product Code');
+id.setSchemeAgencyID('COMPANY');
+```
+</CodeGroup>
+
+**Extends:** `XsdNormalizedString`
+
+---
+
+## CctTextType
+
+A character string to identify and distinguish uniquely one instance of an object in an identification scheme from all other objects in the same scheme.
+
+<ParamField path="content" type="string" required>
+  The text content
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes
+
+  <ParamField path="languageID" type="string">
+    The language identification (e.g., "en", "es", "fr")
+  </ParamField>
+
+  <ParamField path="languageLocaleID" type="string">
+    The language locale identifier (e.g., "en-US", "es-MX")
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="validateContent" type="() => void">
+  Validates the text content
+</ParamField>
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setLanguageID" type="(value: string) => void">
+  Sets the language identifier
+</ParamField>
+
+<ParamField path="setLanguageLocaleID" type="(value: string) => void">
+  Sets the language locale identifier
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript Simple Text
+import { CctTextType } from 'ubl-builder';
+
+const description = new CctTextType('Product description');
+```
+
+```typescript Localized Text
+import { CctTextType } from 'ubl-builder';
+
+const text = new CctTextType('Descripción del producto', {
+  languageID: 'es',
+  languageLocaleID: 'es-MX'
+});
+```
+
+```typescript With Setters
+import { CctTextType } from 'ubl-builder';
+
+const text = new CctTextType('Hello World');
+text.setLanguageID('en');
+text.setLanguageLocaleID('en-GB');
+```
+</CodeGroup>
+
+**Extends:** `XsdString`
+
+---
+
+## CctNumericType
+
+Numeric information that is assigned or determined by calculation, counting, or sequencing. It does not require a unit of quantity or unit of measure.
+
+<ParamField path="content" type="string" required>
+  The numeric value as a string
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes
+
+  <ParamField path="format" type="string">
+    Whether the number is an integer, decimal, real number, or percentage
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setFormat" type="(value: string) => void">
+  Sets the format attribute
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript Integer
+import { CctNumericType } from 'ubl-builder';
+
+const count = new CctNumericType('42', { format: 'integer' });
+```
+
+```typescript Decimal
+import { CctNumericType } from 'ubl-builder';
+
+const value = new CctNumericType('3.14159');
+value.setFormat('decimal');
+```
+</CodeGroup>
+
+**Extends:** `XsdDecimal`
+
+**Reference:** [Datypic CCT NumericType](http://www.datypic.com/sc/ubl21/t-cct_NumericType.html)
+
+---
+
+## CctQuantityType
+
+A counted number of non-monetary units possibly including fractions.
+
+<ParamField path="content" type="string" required>
+  The quantity value
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes">
+  Optional attributes
+
+  <ParamField path="unitCode" type="string">
+    The unit of measure (e.g., "EA", "KGM", "LTR")
+  </ParamField>
+
+  <ParamField path="unitCodeListID" type="string">
+    The unit code list identifier
+  </ParamField>
+
+  <ParamField path="unitCodeListAgencyID" type="string">
+    The agency maintaining the unit code list
+  </ParamField>
+
+  <ParamField path="unitCodeListAgencyName" type="string">
+    The name of the agency
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes?: AllowedAttributes)
+```
+
+### Methods
+
+<ParamField path="validateContent" type="() => void">
+  Validates the quantity content
+</ParamField>
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setUnitCode" type="(value: string) => void">
+  Sets the unit code
+</ParamField>
+
+<ParamField path="setUnitCodeListID" type="(value: string) => void">
+  Sets the unit code list identifier
+</ParamField>
+
+<ParamField path="setUnitCodeListAgencyID" type="(value: string) => void">
+  Sets the unit code list agency identifier
+</ParamField>
+
+<ParamField path="setUnitCodeListAgencyName" type="(value: string) => void">
+  Sets the unit code list agency name
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript Items
+import { CctQuantityType } from 'ubl-builder';
+
+const qty = new CctQuantityType('100', { unitCode: 'EA' });
+```
+
+```typescript Weight
+import { CctQuantityType } from 'ubl-builder';
+
+const weight = new CctQuantityType('45.5');
+weight.setUnitCode('KGM');
+weight.setUnitCodeListID('UNECERec20');
+weight.setUnitCodeListAgencyID('UN/ECE');
+```
+</CodeGroup>
+
+**Extends:** `XsdDecimal`
+
+**CCTS Properties:**
+- Unique ID: UNDT000018
+- Category Code: CCT
+- Representation Term: Quantity
+- Primitive Type: decimal
+
+**Reference:** [Datypic CCT QuantityType](http://www.datypic.com/sc/ubl21/t-cct_QuantityType.html)
+
+---
+
+## CctMeasureType
+
+Numeric information that is assigned or determined by calculation, counting, or sequencing. It does not require a unit of quantity or unit of measure.
+
+<ParamField path="content" type="string" required>
+  The measurement value
+</ParamField>
+
+<ParamField path="attributes" type="AllowedAttributes" required>
+  Attributes for the measure (unitCode is required)
+
+  <ParamField path="unitCode" type="string" required>
+    The type of unit of measure
+  </ParamField>
+
+  <ParamField path="unitCodeListVersionID" type="string">
+    The version of the measure unit code list
+  </ParamField>
+</ParamField>
+
+### Constructor
+
+```typescript
+constructor(content: string, attributes: AllowedAttributes)
+```
+
+<Note>
+Unlike other CCT types, `CctMeasureType` requires the attributes parameter with at least the `unitCode` property.
+</Note>
+
+### Methods
+
+<ParamField path="parseToJson" type="() => any">
+  Converts to JSON format
+</ParamField>
+
+<ParamField path="setUnitCode" type="(value: string) => void">
+  Sets the unit code
+</ParamField>
+
+<ParamField path="setunitCodeListVersionID" type="(value: string) => void">
+  Sets the unit code list version identifier
+</ParamField>
+
+### Example
+
+<CodeGroup>
+```typescript Length
+import { CctMeasureType } from 'ubl-builder';
+
+const length = new CctMeasureType('150.5', { unitCode: 'MTR' });
+```
+
+```typescript With Version
+import { CctMeasureType } from 'ubl-builder';
+
+const volume = new CctMeasureType('25.3', {
+  unitCode: 'LTR',
+  unitCodeListVersionID: '2.0'
+});
+```
+</CodeGroup>
+
+**Extends:** `XsdDecimal`
+
+**Reference:** [Datypic CCT NumericType](http://www.datypic.com/sc/ubl21/t-cct_NumericType.html)
+
+---
+
+## Common Patterns
+
+### Importing CCT Types
+
+```typescript
+import {
+  CctAmountType,
+  CctBinaryObjectType,
+  CctCodeType,
+  CctIdentifierType,
+  CctNumericType,
+  CctQuantityType,
+  CctMeasureType
+} from 'ubl-builder';
+```
+
+### Using as Base Classes
+
+CCT types are typically extended by UDT types, but can be used directly:
+
+```typescript
+import { CctAmountType } from 'ubl-builder';
+
+// Direct usage
+const amount = new CctAmountType('1000.00', { currencyID: 'USD' });
+
+// Extended in custom types
+class CustomAmountType extends CctAmountType {
+  constructor(content: string) {
+    super(content, { currencyID: 'USD' });
+  }
+}
+```
+
+### JSON Serialization
+
+All CCT types implement `parseToJson()` method:
+
+```typescript
+import { CctCodeType } from 'ubl-builder';
+
+const code = new CctCodeType('USD', {
+  listID: 'ISO4217',
+  name: 'US Dollar'
+});
+
+const json = code.parseToJson();
+// {
+//   "#text": "USD",
+//   "@listID": "ISO4217",
+//   "@name": "US Dollar"
+// }
+```
+
+### Attribute Management
+
+CCT types provide both constructor-based and setter-based attribute management:
+
+```typescript
+import { CctIdentifierType } from 'ubl-builder';
+
+// Constructor approach
+const id1 = new CctIdentifierType('123', {
+  schemeID: 'GLN',
+  schemeName: 'Global Location Number'
+});
+
+// Setter approach
+const id2 = new CctIdentifierType('456');
+id2.setSchemeID('DUNS');
+id2.setSchemeName('D-U-N-S Number');
+```
+
+---
+
+## Type Comparison
+
+| CCT Type | Purpose | Required Attributes | Base Type |
+|----------|---------|-------------------|----------|
+| `CctAmountType` | Monetary amounts | None (currencyID recommended) | XsdDecimal |
+| `CctBinaryObjectType` | Binary data | mimeCode | XsdNormalizedString |
+| `CctCodeType` | Code values | None | XsdNormalizedString |
+| `CctIdentifierType` | Identifiers | None | XsdNormalizedString |
+| `CctTextType` | Text strings | None | XsdString |
+| `CctNumericType` | Numbers | None | XsdDecimal |
+| `CctQuantityType` | Quantities | None (unitCode recommended) | XsdDecimal |
+| `CctMeasureType` | Measurements | unitCode | XsdDecimal |
+
+---
+
+## Validation
+
+Some CCT types include content validation:
+
+```typescript
+import { CctQuantityType, CctTextType } from 'ubl-builder';
+
+// Quantity validation
+const qty = new CctQuantityType('100.5', { unitCode: 'KGM' });
+qty.validateContent(); // Validates decimal format
+
+// Text validation
+const text = new CctTextType('Sample text');
+text.validateContent(); // Validates string content
+```
+
+---
+
+## Related Documentation
+
+<CardGroup cols={2}>
+  <Card title="UDT Types" icon="cube" href="/api/types/udt-types">
+    Unqualified Data Types that extend CCT types
+  </Card>
+  <Card title="Invoice Builder" icon="file-invoice" href="/api/invoice">
+    Using types in UBL documents
+  </Card>
+</CardGroup>
+
+---
+
+## References
+
+- [UBL 2.1 Specification](http://docs.oasis-open.org/ubl/os-UBL-2.1/)
+- [Datypic UBL 2.1 CCT Schema](http://www.datypic.com/sc/ubl21/s-CCTS_CCT_SchemaModule-2.1.xsd.html)
+- Schema: `CCTS_CCT_SchemaModule-2.1.xsd`
+- Namespace: `urn:un:unece:uncefact:data:specification:CoreComponentTypeSchemaModule:2`
+
+<Note>
+CCT types form the bridge between primitive XML Schema types and application-specific UDT types. While you can use CCT types directly, it's recommended to use UDT types in most cases as they provide more semantic meaning and align with UBL 2.1 specifications.
+</Note>
