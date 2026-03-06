@@ -1,0 +1,121 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "UBL Builder",
+  "projectDescription": "TypeScript library to build XML documents using UBL 2.1 (Universal Business Language) standard",
+  "theme": "palm",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/ubl-standard",
+              "concepts/document-structure",
+              "concepts/xml-generation"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/creating-invoices",
+              "guides/working-with-parties",
+              "guides/tax-calculations",
+              "guides/extensions-dian"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/basic-invoice",
+              "examples/invoice-with-tax",
+              "examples/complete-invoice"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Schema Documents",
+            "pages": [
+              "api/invoice"
+            ]
+          },
+          {
+            "group": "Common Aggregate Components",
+            "pages": [
+              "api/components/party",
+              "api/components/address",
+              "api/components/tax-total",
+              "api/components/invoice-line",
+              "api/components/payment",
+              "api/components/delivery",
+              "api/components/allowance-charge"
+            ]
+          },
+          {
+            "group": "Data Types",
+            "pages": [
+              "api/types/udt-types",
+              "api/types/cct-types"
+            ]
+          },
+          {
+            "group": "Extensions",
+            "pages": [
+              "api/extensions/ubl-extensions",
+              "api/extensions/dian-extensions"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "api/utilities/date-formatter",
+              "api/utilities/math-tools",
+              "api/utilities/shas"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "UBL 2.1 compliant XML generation",
+    "Type-safe Invoice document creation",
+    "50+ Common Aggregate Components (Party, Address, TaxTotal, InvoiceLine, etc.)",
+    "DIAN extensions for Colombian electronic invoicing",
+    "Unqualified Data Types (UDT) for standardized field formatting",
+    "Built-in utilities for date formatting, math operations, and SHA hashing",
+    "Comprehensive validation and error handling"
+  ],
+  "publicApiSurface": [
+    "Invoice",
+    "CctAmountType",
+    "CctBinaryObjectType",
+    "AddressLine",
+    "Address",
+    "UdtTypes (all unqualified data types)",
+    "Party",
+    "TaxTotal",
+    "InvoiceLine",
+    "PaymentMeans",
+    "Delivery",
+    "AllowanceCharge",
+    "UBLExtensions",
+    "DianExtensions"
+  ]
+}
